@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vacations &amp; ZenHR: how it works</title>
+<style>
+:root{--p:#1a5c4c;--pd:#0f3d32;--ph:#154d40;--a:#1D9E75;--as:#e3f4ee;--bg:#F5F5F5;--sm:#F8F9FA;--bd:#E8E8E8;--t1:#333;--t2:#666;--t3:#999;
+ --ok:#22C55E;--err:#EF4444;--warn:#F59E0B;--att:#2E7D32;--attbg:#E8F5E9;--abs:#E53935;--absbg:#FFEBEE;--vac:#1565C0;--vacbg:#E3F2FD;--late:#F57C00;--latebg:#FFF3E0;
+ --zen:#5b21b6;--zenbg:#ede9fe;--own:#92400e;--ownbg:#FEF3C7;--sh:0 2px 8px rgba(0,0,0,.08);--pop:0 12px 32px rgba(0,0,0,.14);
+ --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Tahoma,"Geeza Pro","Noto Sans Arabic",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1a17;overflow:hidden;font-family:var(--font)}
+.player{display:flex;flex-direction:column;height:100%}
+.vp{flex:1;position:relative;overflow:hidden;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--t1);font-size:14px;text-align:start}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.125em}
+button{font:inherit;cursor:pointer}
+.instant,.instant *{transition:none!important;animation:none!important}
+.layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.layer.on{opacity:1;visibility:visible;transition:opacity .5s}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+#stage[dir=rtl] .flip{transform:scaleX(-1)}
+
+/* ---------- hero ---------- */
+.hero{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
+ background:radial-gradient(circle at 80% 15%,rgba(29,158,117,.35),transparent 45%),radial-gradient(circle at 10% 92%,rgba(29,158,117,.22),transparent 42%),linear-gradient(135deg,#0f3d32,#1a5c4c 60%,#1f6e5a)}
+.hero .lgw{background:#fff;border-radius:16px;padding:18px 32px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.hero .lgw img{height:64px;display:block}
+.hero h1{font-size:62px;margin:36px 0 10px;font-weight:800;letter-spacing:-.01em}
+.hero p{font-size:24px;margin:0;color:#c7eee0}
+.pills{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap;justify-content:center;max-width:1160px}
+.pills span{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:30px;padding:9px 16px;font-size:15px;color:#e8f8f2}
+.pills b{color:#7fe0bd;margin-inline-end:6px}
+.layer.on .hero>*{animation:up .6s both}
+.layer.on .hero>:nth-child(2){animation-delay:.15s}.layer.on .hero>:nth-child(3){animation-delay:.3s}.layer.on .hero>:nth-child(4){animation-delay:.45s}.layer.on .hero>:nth-child(5){animation-delay:.6s}
+.hero .done{width:82px;height:82px;border-radius:50%;background:var(--a);display:grid;place-items:center;font-size:42px;color:#fff;margin-bottom:26px}
+.hero .sub2{font-size:16px;color:#a9dccb;margin-top:30px}
+.hero ul{list-style:none;padding:0;margin:26px 0 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:1160px}
+.hero li{background:rgba(255,255,255,.1);border-radius:12px;padding:11px 18px;font-size:16px;color:#e6f7f2;display:flex;gap:9px;align-items:center}
+.hero li .ic{color:#7fe0bf}
+
+/* ---------- sidebar ---------- */
+.sb{position:absolute;inset-inline-start:0;top:0;bottom:0;width:250px;background:var(--p);color:#fff;display:flex;flex-direction:column;box-shadow:0 0 12px rgba(0,0,0,.12);z-index:7}
+.sb-brand{height:60px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{width:100%;height:42px;padding:6px 14px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sb-logo img{max-height:100%;max-width:100%;display:block}
+.sb-search{padding:12px 14px 4px;flex:none}
+.sb-sbox{height:36px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:9px;padding:0 11px;color:rgba(255,255,255,.55);font-size:13px}
+.sb-nav{flex:1;overflow:hidden;padding:4px 0 10px;position:relative}
+.sb-ni{transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.sb-sec+.sb-sec{margin-top:6px}
+.sb-st{padding:14px 20px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.sb-gh,.sb-ln{position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 18px;border-inline-start:3px solid transparent;color:rgba(255,255,255,.86);font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.sb-gh>.ic{font-size:17px;width:20px}
+.sb-gh .lb{flex:1;white-space:nowrap}
+.sb-gh .cr{font-size:11px;opacity:.7;transition:transform .2s}
+.sb-g.open>.sb-gh .cr{transform:rotate(180deg)}
+.sb-g.has>.sb-gh{color:#fff}
+.sb-gb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s}
+.sb-g.open>.sb-gb{grid-template-rows:1fr}
+.sb-gi{min-height:0;overflow:hidden}
+.sb-ln{min-height:38px;padding-inline-start:50px;font-size:13.5px;color:rgba(255,255,255,.72)}
+.sb-ln:before{content:'';position:absolute;inset-inline-start:27px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+.sb-ln.wi:before{display:none}
+.sb-ln .li{position:absolute;inset-inline-start:22px;font-size:14px}
+.sb-ln.active,.sb-gh.active{color:#fff;background:rgba(255,255,255,.12);border-inline-start-color:var(--a)}
+.sb-ln.active:before{opacity:1;background:var(--a)}
+.sb-ln.pr,.sb-gh.pr{background:rgba(255,255,255,.16)}
+.sb-prof{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.1);background:#164f41}
+.sb-av{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#fff;color:var(--p);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.sb-pt{flex:1;display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.sb-pt b{font-size:13px}.sb-pt small{font-size:11.5px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-prof>.ic{font-size:16px;color:rgba(255,255,255,.8)}
+
+/* ---------- topbar ---------- */
+.tb{position:absolute;inset-inline-start:250px;inset-inline-end:0;top:0;height:60px;background:#fff;box-shadow:0 1px 0 var(--bd),0 2px 8px rgba(0,0,0,.04);display:flex;align-items:center;gap:12px;padding:0 20px;z-index:6}
+.tb-ham{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:var(--t2);font-size:19px}
+.bc{display:flex;align-items:center;font-size:13.5px;color:var(--t2);margin-inline-start:14px}
+.bc a{display:flex;align-items:center;gap:6px}.bc a .ic{font-size:15px;color:var(--t3)}
+.bc a:not(:last-child):after{content:'›';font-size:16px;color:var(--t3);margin:0 12px}
+.bc a:last-child{color:var(--t1);font-weight:600}.bc a:last-child .ic{color:var(--a)}
+.tb-act{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.tb-ib{height:38px;min-width:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--t2);font-size:18px;position:relative;padding:0 8px}
+.tb-ib small{font-size:12px;font-weight:700}
+.tb-bdg{position:absolute;top:3px;inset-inline-end:2px;background:var(--err);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:17px;height:17px;display:grid;place-items:center;border:2px solid #fff}
+.tb-pro{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:24px;margin-inline-start:6px}
+.tb-av{width:36px;height:36px;border-radius:50%;background:var(--as);color:var(--p);display:grid;place-items:center;font-weight:800;font-size:13px}
+.tb-pro span{display:flex;flex-direction:column;line-height:1.2}.tb-pro b{font-size:13.5px}.tb-pro small{font-size:11.5px;color:var(--t3)}
+.tb-pro>.ic{font-size:12px;color:var(--t3)}
+
+/* ---------- main ---------- */
+.pm{position:absolute;inset-inline-start:250px;inset-inline-end:0;top:60px;bottom:0;overflow:hidden}
+.si{transition:transform .45s cubic-bezier(.4,0,.2,1);padding-bottom:120px}
+.pg{display:none}.pg.on{display:block;animation:fade .3s both}
+.phd{display:flex;justify-content:space-between;align-items:center;padding:22px 28px 18px;gap:12px}
+.pt{display:flex;align-items:center;gap:14px}
+.pic{width:44px;height:44px;border-radius:12px;background:var(--as);display:grid;place-items:center;color:var(--p);font-size:22px}
+.pt h1{margin:0;font-size:22px;font-weight:700;color:var(--t1)}
+.psub{font-size:13px;color:var(--t2);margin-top:3px}
+.pc{padding:0 28px 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid transparent;white-space:nowrap;transition:filter .15s,background .15s}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.sec{background:#fff;border-color:var(--p);color:var(--p)}
+.btn.lt{background:#eef0ef;border-color:#e2e5e4;color:var(--t1)}
+.btn.dis{opacity:.45}
+.btn.sm{height:30px;padding:0 12px;font-size:12.5px}
+.pr{filter:brightness(.88)}
+.spot{box-shadow:0 0 0 3px rgba(29,158,117,.6),0 0 0 9px rgba(29,158,117,.18)!important;transition:box-shadow .3s;position:relative;z-index:2}
+.card{background:#fff;border-radius:8px;box-shadow:var(--sh)}
+.flab{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;white-space:nowrap}
+.flab em{color:var(--err);font-style:normal}
+.fi,.dd{border:1px solid #D9DEDC;border-radius:8px;padding:0 12px;height:36px;font-size:13.5px;color:var(--t1);background:#fff;position:relative;display:flex;align-items:center;transition:border-color .15s,box-shadow .15s;white-space:nowrap;overflow:hidden}
+.fi.empty:before{content:attr(data-ph);position:absolute;inset-inline-start:12px;color:var(--t3);pointer-events:none}
+.fi.wic.empty:before{inset-inline-start:34px}
+.fi.focus,.dd.open{border-color:var(--a);box-shadow:0 0 0 3px rgba(29,158,117,.15);overflow:visible}
+.fi.focus .v:after{content:'';display:inline-block;width:1.5px;height:1.1em;background:var(--t1);vertical-align:-3px;margin-inline-start:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.fi.wic{padding-inline-start:34px}.fi.wic>.ic{position:absolute;inset-inline-start:11px;color:var(--t3);font-size:15px}
+.fi.date{justify-content:space-between}.fi.date>.ic{color:var(--t2);font-size:15px}
+.dd{justify-content:space-between;gap:8px;padding-inline-end:10px}
+.dd .lbl{overflow:hidden;text-overflow:ellipsis}.dd .lbl.ph{color:var(--t3)}
+.dd>.ic{color:var(--t3);font-size:13px}
+.area{height:62px;align-items:flex-start;padding-top:8px}
+.cbx{display:inline-grid;place-items:center;width:18px;height:18px;border:1.5px solid #b9c2bf;border-radius:4px;background:#fff;color:#fff;font-size:12px;flex:none}
+.cbx .ic{opacity:0}.cbx.on{background:var(--a);border-color:var(--a)}.cbx.on .ic{opacity:1}
+
+/* ---------- vacations page ---------- */
+.vtabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:14px}
+.vtabs span{display:flex;align-items:center;gap:8px;padding:10px 16px;color:var(--t2);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+.vtabs span.on{color:var(--p);border-bottom-color:var(--a)}
+.vpn{display:none}.vpn.on{display:block;animation:fade .25s both}
+.vtool{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.vtool .nt{flex:1;font-size:12.5px;color:var(--t2);display:flex;gap:7px;align-items:flex-start;line-height:1.45;margin:0}
+.vtool .nt .ic{margin-top:2px;color:var(--t3)}
+.vtool .acts{display:flex;gap:10px;flex:none}
+.flt{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:12px 16px;margin-bottom:14px}
+.flt .ef{flex:1 1 120px;min-width:112px}
+.flt .ef.w2{flex:1.5 1 190px}
+.flt .ef.auto{flex:0 0 auto;min-width:0}
+.flt .chk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2);height:36px;white-space:nowrap}
+.kps{display:grid;gap:10px;margin-bottom:14px}
+.kpi{--kc:var(--p);--kb:var(--as);display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid transparent;border-inline-start:5px solid var(--kc);border-radius:8px;background:#fff;box-shadow:var(--sh);transition:background .2s,border-color .2s;min-width:0}
+.kpi.selected{border-color:var(--kc);background:var(--kb)}
+.kpi-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--kb);color:var(--kc);font-size:18px;flex:none}
+.kpi.selected .kpi-i{background:var(--kc);color:#fff}
+.kpi-v{font-size:22px;font-weight:700;line-height:1.1;display:block}
+.kpi-l{font-size:12px;font-weight:600;color:var(--t2);display:block;line-height:1.3}
+.kpi-l small{font-weight:500;color:var(--t3)}
+.kpi.k-cur{--kc:var(--vac);--kb:var(--vacbg)}.kpi.k-up{--kc:var(--late);--kb:var(--latebg)}.kpi.k-past{--kc:#78909C;--kb:#ECEFF1}
+.kpi.k-days{--kc:var(--a);--kb:var(--as)}.kpi.k-pend{--kc:#6A1B9A;--kb:#F3E5F5}.kpi.k-zen{--kc:var(--zen);--kb:var(--zenbg)}.kpi.k-own{--kc:#b45309;--kb:#FEF3C7}
+.kpi.k-neg{--kc:var(--abs);--kb:var(--absbg)}
+.tbl{overflow:hidden}
+.vr{display:grid;align-items:center;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px;transition:background .6s,opacity .5s}
+.vr>span{min-width:0;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr.th{background:var(--sm);border-bottom:1px solid var(--bd);color:var(--t2);font-weight:700;font-size:12px}
+.vr.th>span{white-space:normal;line-height:1.25}
+.vr.flash{background:#fff6d6}
+.vr.in{animation:fade .4s both}
+.vr.gone{opacity:.25}
+.vl .vr{grid-template-columns:84px 1fr 1.25fr 1.15fr 88px 88px 88px 46px 1.2fr 116px 50px}
+.vl .vr>span{padding:9px 7px}
+.vr .nm{font-weight:600;color:var(--p)}
+.sub{display:block;font-size:11.5px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.num{text-align:end}
+.vtype{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.vtype:before{content:'';width:10px;height:10px;border-radius:3px;background:var(--c,#757575);flex:none}
+.src{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.src.zen{background:var(--zenbg);color:var(--zen)}.src.own{background:var(--ownbg);color:var(--own)}
+.mng{color:#00838F}
+.wrn{color:var(--late)}
+.st{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.st.cur{background:var(--vacbg);color:var(--vac)}.st.up{background:var(--latebg);color:var(--late)}.st.past{background:#eef0f2;color:var(--t2)}
+.st.del{background:var(--absbg);color:var(--abs)}.st.pend{background:#F3E5F5;color:#6A1B9A}
+.rbtn{width:30px;height:30px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--t2);display:inline-grid;place-items:center;font-size:15px}
+.vsec{margin-top:16px}
+.vsec-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-weight:700;color:var(--t1);border-bottom:1px solid var(--bd)}
+.vsec-h span{display:flex;align-items:center;gap:8px}
+.cnt{font-size:11.5px;font-weight:700;background:var(--sm);border:1px solid var(--bd);border-radius:10px;padding:1px 8px;color:var(--t2)}
+.vsec-n{font-size:12.5px;color:var(--t2);padding:10px 16px 4px;margin:0}
+.pd .vr{grid-template-columns:1.3fr 1.2fr 1fr 100px 100px 210px 150px}
+.menu{position:absolute;z-index:20;min-width:230px;padding:6px;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);animation:pop .16s both}
+.menu div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;font-size:13.5px;font-weight:500;color:var(--t1);white-space:nowrap}
+.menu div .ic{color:var(--t2);font-size:15px}
+.menu p{margin:4px 6px 6px;padding:8px 10px;border-radius:8px;background:#E0F7FA;color:#00695C;font-size:12.5px;line-height:1.4;max-width:260px;white-space:normal;display:flex;gap:8px}
+/* balances */
+.bl .vr{grid-template-columns:92px 1.2fr 1.35fr 1.3fr 90px 80px 110px 110px}
+.rem{font-weight:700}.rem.low{color:var(--late)}
+/* calendar */
+.cal{display:grid;font-size:11.5px;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#fff}
+.cal>span{border-bottom:1px solid var(--bd);border-inline-end:1px solid var(--bd);height:34px;display:flex;align-items:center;justify-content:center;padding:0 2px}
+.cal .nmc{justify-content:flex-start;padding:0 10px;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.cal .hd{background:var(--sm);font-weight:600;flex-direction:column;line-height:1.1;height:40px}
+.cal .hd small{font-size:9.5px;color:var(--t3);font-weight:500}
+.cal .opd{color:var(--t2);font-weight:700}
+.cal .we{background:#FAFAFA}
+.cal .td{box-shadow:inset 0 0 0 2px var(--p)}
+.cal i{display:block;width:100%;height:22px;border-radius:3px;background:var(--c)}
+.cal i.z{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--t2);align-items:center}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+/* timesheet */
+.ts{display:grid;font-size:12px;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#fff}
+.ts>span{border-bottom:1px solid var(--bd);border-inline-end:1px solid #f0f0f0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.ts .h{background:var(--sm);font-weight:700;color:var(--t2);flex-direction:column;line-height:1.15;font-size:11px;text-align:center}
+.ts .h small{font-weight:500;color:var(--t3);font-size:9.5px}
+.ts .nmc{justify-content:flex-start;padding:0 10px;font-weight:600;white-space:nowrap;overflow:hidden}
+.ts .tot{font-weight:700;background:#fbfbfb}
+.ts b{display:grid;place-items:center;width:100%;height:30px;border-radius:5px;font-size:11px;font-weight:700}
+.c-W{background:var(--attbg);color:var(--att)}.c-OFF{background:#ECEFF1;color:#546E7A}.c-V{background:var(--vacbg);color:var(--vac)}
+.c-U{background:#FFF3E0;color:#795548}.c-A{background:var(--absbg);color:var(--abs)}
+.tsleg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--t2);padding:12px 16px}
+.tsleg span{display:inline-flex;align-items:center;gap:6px}
+.tsleg b{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 5px;border-radius:5px;font-size:11px}
+/* dialogs */
+#ov{position:absolute;inset:0;z-index:50;pointer-events:none}
+.mbg{position:absolute;inset:0;background:rgba(10,25,21,.5);display:flex;align-items:center;justify-content:center;animation:fade .25s both}
+.dlg{background:#fff;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;animation:up .3s both;overflow:hidden;position:relative}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;border-bottom:1px solid var(--bd)}
+.dlg-h b{font-size:17px;color:var(--t1)}
+.dlg-h .ic{color:var(--t3)}
+.dlg-b{padding:16px 22px;flex:1;overflow:hidden;position:relative}
+.dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:13px 22px;border-top:1px solid var(--bd);background:var(--sm)}
+.banner{display:flex;align-items:flex-start;gap:9px;padding:10px 14px;border-radius:8px;background:var(--as);color:var(--p);font-size:13px;line-height:1.45;margin-bottom:14px}
+.banner .ic{margin-top:2px}
+.banner.zen{background:var(--zenbg);color:var(--zen)}
+.steps{display:flex;gap:6px;margin:0;padding:10px 22px;list-style:none;border-bottom:1px solid var(--bd)}
+.steps li{flex:1;display:flex;align-items:center;gap:8px;color:var(--t3);font-weight:600;font-size:13.5px}
+.steps li+li:before{content:'';flex:0 0 18px;height:2px;background:var(--bd);border-radius:2px}
+.steps .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--bd);font-size:12.5px;flex:none}
+.steps li.on{color:var(--p)}.steps li.on .no{border-color:var(--a);background:var(--a);color:#fff}
+.steps li.past{color:var(--p)}.steps li.past .no{border-color:var(--a);color:var(--a)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mode{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--bd);border-radius:10px;color:var(--t2)}
+.mode .ic{font-size:20px;margin-top:2px}
+.mode b{display:block;color:var(--t1);font-size:14px}.mode small{display:block;font-size:12.5px;margin-top:2px}
+.mode.on{border-color:var(--a);background:var(--as)}.mode.on .ic{color:var(--p)}
+.pick{position:relative}
+.plist{position:absolute;inset-inline:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:var(--pop);z-index:6;overflow:hidden;animation:pop .16s both}
+.plist .stx{padding:10px 14px;color:var(--t2);font-size:13px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;min-height:54px;border-bottom:1px solid #f2f2f2}
+.opt .ck{width:20px;height:20px;border-radius:5px;border:1.5px solid #b9c2bf;display:grid;place-items:center;color:#fff;font-size:12px;flex:none;margin-top:2px}
+.opt.picked .ck{background:var(--a);border-color:var(--a)}
+.opt.hl{background:var(--as)}
+.opt.locked{opacity:.6;background:#fafafa}
+.opt .l1{display:flex;align-items:center;gap:8px}.opt .l1 b{font-size:13.5px}
+.opt .no{color:var(--t3);font-size:12px}
+.opt .zt{padding:1px 8px;border-radius:999px;background:var(--zenbg);color:var(--zen);font-size:11px;font-weight:600}
+.opt .l2{font-size:12px;color:var(--t2);margin-top:2px}
+.opt .lk{color:#00838F;font-weight:600}
+.picked-h{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 8px 5px 12px;border:1px solid var(--bd);border-radius:999px;background:#fff;font-size:13px;animation:pop .2s both}
+#stage[dir=rtl] .chip{padding:5px 12px 5px 8px}
+.chip b{font-weight:600}.chip small{color:var(--t2)}.chip .ic{font-size:11px;color:var(--t3)}
+.plist .ptop{padding:10px 12px;border-bottom:1px solid var(--bd);background:var(--sm);display:flex;flex-direction:column;gap:8px}
+.plist .ptop .fi{height:34px}
+.pfl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dd.sm2{height:30px;font-size:12.5px}
+.pbar{display:flex;align-items:center;gap:10px;font-size:13px}.ptg{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--t1)}
+.pba{margin-inline-start:auto;display:flex;gap:14px}
+.plw{max-height:190px;overflow:auto;scrollbar-width:thin}
+#dadd .dlg,#dadd .dlg-b{overflow:visible}
+.pft{display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--bd);background:var(--sm);font-size:12.5px;color:var(--t2)}.pft b{color:var(--p)}
+#pq .lbl{display:flex;align-items:center;gap:8px}
+.hint{font-size:12px;color:var(--t3);margin-top:6px;display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.span2{grid-column:1/-1}
+.dbox{display:flex;gap:14px}
+.dbx{flex:1;display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--bd);border-radius:10px;background:var(--sm)}
+.dbx .n{font-size:30px;font-weight:800;color:var(--t1);min-width:44px;text-align:center}
+.dbx.cnt2{border-color:#bfe6d7;background:var(--as)}.dbx.cnt2 .n{color:var(--p)}
+.dbx b{display:block;font-size:14px}.dbx small{display:block;font-size:12px;color:var(--t2);margin-top:2px}
+.dnote{font-size:12.5px;color:var(--t2);margin:8px 0 0;display:flex;gap:7px;align-items:center}
+.dnote .ic{color:#F59E0B}
+.who{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:0 0 14px;color:var(--t2)}
+.who .ic{color:var(--p)}
+.lnk{color:var(--a);font-weight:600}
+.csum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ck .vr{grid-template-columns:1.1fr 1.25fr 110px 130px 2.2fr}
+.ck .vr>span{white-space:normal}
+.ck .vr.ref{background:#fff5f5}.ck .vr.wr{background:#fffbf0}
+.ck .sub{white-space:normal}
+.adj .fi{max-width:240px}
+.hs .vr{grid-template-columns:140px 1.3fr 70px 100px 1.6fr 1fr}
+.hsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px;font-size:13px}
+.plus{color:var(--att)}.minus{color:var(--abs)}
+.ddp{position:absolute;background:#fff;border:1px solid var(--bd);border-radius:8px;box-shadow:var(--pop);font-size:13.5px;z-index:60;animation:pop .16s both;overflow:hidden}
+.ddp .it{padding:0 12px;height:34px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.ddp .it.hl{background:var(--as);color:var(--p)}
+.ddp .it.sel{background:var(--p);color:#fff}
+.toast{position:absolute;inset-inline-end:20px;top:72px;width:360px;background:#fff;border-inline-start:4px solid var(--ok);border-radius:8px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--pop);animation:tin .35s both;font-size:13.5px;color:var(--t2);z-index:70}
+.toast .ic{font-size:20px;color:var(--ok)}
+.toast.out{animation:tout .35s both}
+@keyframes tin{from{opacity:0;transform:translateY(-14px)}}
+@keyframes tout{to{opacity:0;transform:translateY(-14px)}}
+.note{position:absolute;background:#fff;color:var(--t1);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:13.5px;line-height:1.5;width:290px;z-index:75;animation:pop .3s both;border-inline-start:4px solid var(--a)}
+.note b{color:var(--p)}
+.note small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a);margin-bottom:3px}
+
+/* ---------- flow & cards layers ---------- */
+.board{position:absolute;inset:0;background:linear-gradient(180deg,#f3f7f5,#eef3f1);padding:40px 60px}
+.board h2{margin:0 0 6px;font-size:30px;color:var(--pd)}
+.board .lead{margin:0 0 26px;font-size:16px;color:var(--t2)}
+.lane{position:relative;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:18px 22px 22px;margin-bottom:22px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.lane.on{opacity:1;transform:none}
+.lane-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:16px}
+.lane-h .tg{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.lane.z .lane-h .tg{background:var(--zenbg);color:var(--zen)}.lane.f .lane-h .tg{background:var(--ownbg);color:var(--own)}
+.lane-h .ic{font-size:22px;color:var(--p)}
+.flow{display:flex;align-items:stretch;gap:0}
+.fb{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1.5px solid var(--bd);border-radius:12px;background:var(--sm);opacity:.25;transition:opacity .45s,border-color .45s,background .45s,box-shadow .45s;min-height:112px}
+.fb.on{opacity:1}
+.fb.hot{border-color:var(--a);background:var(--as);box-shadow:0 0 0 4px rgba(29,158,117,.15)}
+.fb .ic{font-size:24px;color:var(--p)}
+.fb b{font-size:15px;color:var(--t1)}
+.fb small{font-size:12.5px;color:var(--t2);line-height:1.4}
+.fb .who2{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--a)}
+.arr{flex:0 0 46px;display:grid;place-items:center;color:#b5c7c1;font-size:22px;opacity:.25;transition:opacity .4s,color .4s}
+.arr.on{opacity:1;color:var(--a)}
+.lane.f .flow{max-width:700px}
+.pendnote{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:10px;background:#F3E5F5;color:#6A1B9A;font-size:13.5px;opacity:0;transition:opacity .45s}
+.pendnote.on{opacity:1}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.qc{position:relative;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:18px 20px;border:2px solid transparent;opacity:.25;transform:scale(.98);transition:opacity .45s,transform .45s,border-color .45s,box-shadow .45s;min-height:258px}
+.qc.on{opacity:1;transform:none}
+.qc.hot{border-color:var(--a);box-shadow:0 14px 34px rgba(26,92,76,.18)}
+.qc .qh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.qc .qi{width:42px;height:42px;border-radius:12px;background:var(--as);color:var(--p);display:grid;place-items:center;font-size:21px;flex:none}
+.qc .qh b{font-size:17px;color:var(--pd)}
+.qc p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--t1)}
+.qc .mini{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--sm);font-size:12.5px}
+.qc .mini .x{text-decoration:line-through;color:var(--t3)}
+.qc .mini .ar2{color:var(--t3)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.tag.ok{background:var(--attbg);color:var(--att)}
+
+/* ---------- caption & cursor ---------- */
+#cap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(15,61,50,.95);color:#fff;border-radius:14px;padding:10px 22px 11px 12px;display:flex;gap:13px;align-items:center;max-width:1180px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:80;transition:opacity .3s,bottom .35s;white-space:nowrap}
+#stage[dir=rtl] #cap{padding:10px 12px 11px 22px}
+#cap.hide{opacity:0}
+#cap .cn{width:36px;height:36px;border-radius:10px;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+#cap small{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8fe3c4;font-weight:700}
+#stage[dir=rtl] #cap small{letter-spacing:0;font-size:12.5px}
+#cap .tx{font-size:17.5px;margin-top:1px}
+#cap .tx b{color:#a9f0d5}
+#cap .tx.sw2{animation:fade .3s both}
+#cur{position:absolute;left:0;top:0;z-index:100;pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.45,.05,.25,1),opacity .3s}
+#cur.vis{opacity:1}
+#cur svg{position:absolute;left:-4px;top:-3px;width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transform-origin:4px 3px}
+#cur.p svg{animation:cp .25s}
+@keyframes cp{50%{transform:scale(.78)}}
+.rip{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2.5px solid var(--a);z-index:99;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
+
+/* ---------- controls ---------- */
+.ctl{height:48px;flex:none;background:#0f201c;display:flex;align-items:center;gap:6px;padding:0 12px;color:#cfe3de;font-size:13px;user-select:none;direction:ltr}
+.ctl button{background:none;border:0;color:#e9f6f2;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ctl button:hover{background:rgba(255,255,255,.08)}
+.ctl button svg{width:20px;height:20px}
+.ctl button.lang{width:auto;padding:0 12px;height:30px;border:1px solid rgba(255,255,255,.22);font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px}
+.ctl button.lang svg{width:16px;height:16px}
+#tm{font-variant-numeric:tabular-nums;min-width:86px;text-align:center;flex:none}
+#sc{flex:none;color:#8fe3c4;font-weight:600;min-width:74px;text-align:center}
+#bar{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none}
+#bar .trk{position:absolute;left:0;right:0;top:12px;height:5px;border-radius:3px;background:rgba(255,255,255,.16)}
+#fill{position:absolute;left:0;top:12px;height:5px;border-radius:3px;background:var(--a);width:0}
+#knob{position:absolute;top:8px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tick{position:absolute;top:10px;width:2px;height:9px;background:#0f201c;margin-left:-1px}
+#chap{flex:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fcfc3;padding-left:8px}
+@media (max-width:560px){#chap,#sc{display:none}#tm{min-width:70px;font-size:12px}.ctl{padding:0 6px;gap:2px}.ctl button.lang{padding:0 8px}}
+#big{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(15,61,50,.88);display:grid;place-items:center;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#big svg{width:34px;height:34px;color:#fff;margin-left:4px}
+.paused #big{opacity:1}
+.shot #big{display:none}
+</style>
+</head>
+<body>
+<div class="player" id="player">
+  <div class="vp" id="vp"><div id="stage"></div><div id="big"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></div></div>
+  <div class="ctl">
+    <button id="bp" aria-label="Play or pause"></button>
+    <button id="br" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <span id="tm">0:00 / 0:00</span>
+    <span id="sc"></span>
+    <div id="bar"><div class="trk"></div><div id="fill"></div><div id="ticks"></div><div id="knob"></div></div>
+    <span id="chap"></span>
+    <button id="bl" class="lang" aria-label="Language"></button>
+  </div>
+</div>
+<script>
+const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAf4AAACOCAYAAADQOmpQAAAACXBIWXMAAAsTAAALEwEAmpwYAAAGh2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDUgNzkuMTYzNDk5LCAyMDE4LzA4LzEzLTE2OjQwOjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtbG5zOnN0RXZ0PSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VFdmVudCMiIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpwaG90b3Nob3A9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8iIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDo2MWRiYTczYS05YmZjLWM3NDItYjgyNi1iNTYwNzNmNDgwNTQiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6NUYzQzc2OEI2Njg4MTFFRDhEMkFEQjAzRTQ4RTA4OTEiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6ZjU4MDlmY2MtNTUzNy0xNzRkLTg1NjItZThhN2IzNjUzMWIxIiB4bXA6Q3JlYXRvclRvb2w9IkFkb2JlIFBob3Rvc2hvcCAyNC4wIChXaW5kb3dzKSIgeG1wOkNyZWF0ZURhdGU9IjIwMjMtMDktMTRUMTE6MjI6MTcrMDM6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDIzLTEwLTAxVDEzOjIxOjU2KzAzOjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDIzLTEwLTAxVDEzOjIxOjU2KzAzOjAwIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgcGhvdG9zaG9wOklDQ1Byb2ZpbGU9InNSR0IgSUVDNjE5NjYtMi4xIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6NjFkYmE3M2EtOWJmYy1jNzQyLWI4MjYtYjU2MDczZjQ4MDU0IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjYxZGJhNzNhLTliZmMtYzc0Mi1iODI2LWI1NjA3M2Y0ODA1NCIvPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDpmNTgwOWZjYy01NTM3LTE3NGQtODU2Mi1lOGE3YjM2NTMxYjEiIHN0RXZ0OndoZW49IjIwMjMtMTAtMDFUMTM6MjE6NTYrMDM6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE5IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPHBob3Rvc2hvcDpEb2N1bWVudEFuY2VzdG9ycz4gPHJkZjpCYWc+IDxyZGY6bGk+eG1wLmRpZDpmZjdiY2NmYi00MjcyLTQzMDctYjQ5ZC1mMDJiODlmNWJlOGU8L3JkZjpsaT4gPC9yZGY6QmFnPiA8L3Bob3Rvc2hvcDpEb2N1bWVudEFuY2VzdG9ycz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz6VGNeAAABI3klEQVR4nO2dd5hU1fnHPzPbd+m9CwKCCChNKSooKth7LDGaaOJPU0yxpFhSNGpM0RijiUajsUVjj93Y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";
+
+/* ======================= language ======================= */
+let LANG='en';
+const L=(en,ar)=>LANG==='ar'?ar:en;
+const AR=()=>LANG==='ar';
+// On-screen words, as the portal shows them (en.json / ar.json).
+const T={
+ home:['Home','الرئيسية'],search:['Search','بحث'],reset:['Reset','تفريغ'],all:['All','الكل'],cancel:['Cancel','الغاء'],close:['Close','اغلاق'],save:['Save','حفظ'],
+ searchMenu:['Search menu...','ابحث في القائمة...'],
+ vac:['Vacations','الإجازات'],vacSub:['Vacations, balances, official holidays and who is off — from ZenHR and iSale','الإجازات والأرصدة والعطل الرسمية ومن في إجازة — من ZenHR و iSale'],
+ tabV:['Vacations','الإجازات'],tabB:['Balances','الأرصدة'],tabH:['Official Holidays','العطل الرسمية'],tabC:['Calendar','التقويم'],
+ listNote:['ZenHR vacations are read-only (managed in ZenHR); iSale vacations can be edited, ended early, cancelled or deleted.','إجازات ZenHR للعرض فقط (تُدار في ZenHR)؛ إجازات iSale يمكن تعديلها أو إنهاؤها مبكرًا أو إلغاؤها أو حذفها.'],
+ export:['Export Excel','تصدير Excel'],add:['Add vacation','إضافة إجازة'],
+ client:['Client','العميل'],city:['City','المدينة'],store:['Store','الفرع'],allClients:['All clients','كل العملاء'],allCities:['All cities','كل المدن'],allStores:['All stores','كل الفروع'],
+ type:['Type','النوع'],allTypes:['All types','كل الأنواع'],source:['Source','المصدر'],fromZen:['From ZenHR','من ZenHR'],isale:['iSale','iSale'],
+ period:['Period','الفترة'],thisMonth:['This month','هذا الشهر'],lastMonth:['Last month','الشهر الماضي'],nextMonth:['Next month','الشهر القادم'],thisYear:['This year','هذه السنة'],allDates:['All dates','كل التواريخ'],custom:['Custom','مخصص'],
+ from:['From','من'],to:['To','إلى'],empNo:['Employment Number','الرقم الوظيفي'],employee:['Employee','الموظف'],empSearch:['Name, ID number, employment no. or ZenHR id','الاسم أو رقم الهوية أو الرقم الوظيفي أو رقم ZenHR'],
+ showDel:['Show cancelled / deleted','عرض الملغاة / المحذوفة'],
+ kTotal:['All vacations','كل الإجازات'],kCur:['On vacation today','في إجازة اليوم'],kUp:['Upcoming','قادمة'],kPast:['Past','منتهية'],kDays:['Days','الأيام'],kPend:['Pending in ZenHR','بانتظار الموافقة في ZenHR'],
+ backOn:['Back on','تاريخ العودة'],days:['Days','الأيام'],status:['Status','الحالة'],managed:['Managed in ZenHR','تُدار في ZenHR'],
+ stCur:['On vacation now','جارية'],stUp:['Upcoming','قادمة'],stPast:['Past','منتهية'],
+ pendTitle:['Pending approval in ZenHR','بانتظار الموافقة في ZenHR'],pendNote:['Requests not decided in ZenHR yet, as the last sync read them. Read-only: they become vacations once approved in ZenHR.','طلبات لم يُبتّ فيها في ZenHR بعد، كما قرأتها آخر مزامنة. للعرض فقط: تصبح إجازات بعد الموافقة عليها في ZenHR.'],
+ readAt:['Read from ZenHR','قُرئ من ZenHR'],openEmp:['Open employee','فتح الموظف'],managedHint:['Managed in ZenHR: change or cancel it in ZenHR.','تُدار في ZenHR: عدّلها أو ألغها في ZenHR.'],
+ step1:['Who','من'],step2:['What','ماذا'],step3:['Check','التحقق'],
+ zenNote:['For employees not managed in ZenHR. Employees linked to ZenHR get their vacations from ZenHR from the cut-over date; those are refused here.','للموظفين غير المُدارين في ZenHR. الموظفون المرتبطون بـ ZenHR تأتي إجازاتهم من ZenHR من تاريخ التحويل، وتُرفض هنا.'],
+ modeS:['Choose employees','اختيار موظفين'],modeSH:['Open the list or search by name, employment number or ID','افتح القائمة أو ابحث بالاسم أو الرقم الوظيفي أو الهوية'],
+ modeG:['Everyone in a client / city / store','كل موظفي عميل / مدينة / متجر'],modeGH:['All active employees there (up to 500)','كل الموظفين النشطين هناك (حتى 500)'],
+ pickChoose:['Choose employees','اختر الموظفين'],pickSearch:['Search name, employment number or ID','ابحث بالاسم أو الرقم الوظيفي أو الهوية'],pickHide:['Hide ZenHR employees','إخفاء موظفي ZenHR'],pickAll:['Select all shown','اختيار كل المعروضين'],pickClear:['Clear','مسح'],
+ searchLabel:['Search and add employees','ابحث وأضف موظفين'],pickPh:['Type a name, employment number or ID number','اكتب الاسم أو الرقم الوظيفي أو رقم الهوية'],
+ pickHint:['Open the list and scroll, or type in its search box. Tick as many as you need; the list stays open.','افتح القائمة ومرّر، أو اكتب في مربع البحث داخلها. اختر العدد الذي تحتاجه؛ تبقى القائمة مفتوحة.'],
+ typeMore:['Type at least 2 characters to search.','اكتب 2 أحرف على الأقل للبحث.'],pickManaged:['Managed in ZenHR','يُدار في ZenHR'],
+ nobody:['No employees yet: open the list above and tick them.','لا يوجد موظفون بعد: افتح القائمة في الأعلى واختر الموظفين.'],clearAll:['Clear all','مسح الكل'],
+ next:['Next','التالي'],back:['Back','رجوع'],check:['Check','تحقق'],change:['Change','تغيير'],
+ chooseType:['Choose the vacation type.','اختر نوع الإجازة.'],usesBal:['Taken from the annual balance (official holidays not counted).','تُخصم من الرصيد السنوي (لا تُحتسب العطل الرسمية).'],
+ calDays:['Calendar days','الأيام التقويمية'],calDaysH:['From – to, every day','من – إلى، كل الأيام'],counted:['Days counted','الأيام المحتسبة'],countedH:['Deducted from the balance (official holidays not counted)','تُخصم من الرصيد (العطل الرسمية لا تُحتسب)'],
+ holInside:['Official holiday inside (not counted)','عطلة رسمية داخل الفترة (لا تُحتسب)'],comment:['Comment','ملاحظة'],optional:['optional','اختياري'],
+ result:['Result','النتيجة'],balance:['Balance (before → after)','الرصيد (قبل ← بعد)'],notes:['Notes','ملاحظات'],ok:['OK','مقبولة'],refused:['Refused','مرفوضة'],added:['Added','أُضيفت'],
+ overlap:['Overlaps another vacation','تتداخل مع إجازة أخرى'],overlapWith:['Overlaps the vacation','تتداخل مع الإجازة'],
+ checkedHint:['Employees who checked in on some of these days: their check-ins are kept; only days without a check-in become vacation days.','الموظفون الذين سجلوا حضورًا في بعض هذه الأيام: يبقى حضورهم، وتصبح الأيام بدون حضور فقط أيام إجازة.'],
+ balNote:['2026 balances: ZenHR\'s figures for employees linked to ZenHR (with the date they are for), the iSale calculation for the others. Click a row for its history.','أرصدة 2026: أرقام ZenHR للموظفين المرتبطين بـ ZenHR (مع تاريخها)، وحساب iSale للآخرين. اضغط على صف لعرض السجل.'],
+ kEmps:['Employees','الموظفون'],kFromZen:['Balance from ZenHR','الرصيد من ZenHR'],kCalc:['Calculated in iSale','محسوب في iSale'],kLow:['Low balance (< 3 days)','رصيد منخفض (أقل من 3 أيام)'],kNeg:['Negative balance','رصيد سالب'],kNone:['No balance this year','لا يوجد رصيد هذه السنة'],
+ ent:['Entitlement','الاستحقاق'],used:['Used','المستخدم'],remaining:['Remaining','المتبقي'],calcISale:['Calculated in iSale','محسوب في iSale'],adjust:['Adjust','تعديل الرصيد'],
+ adjNow:['Days left now:','المتبقي الآن:'],adjDays:['Days to add (+) or remove (−)','أيام للإضافة (+) أو الخصم (−)'],adjAfter:['After:','بعد التعديل:'],reason:['Reason','السبب'],
+ when:['When','التاريخ'],chg:['Change','التغيير'],ba:['Before → after','قبل ← بعد'],by:['By','بواسطة'],
+ kAdj:['Adjustment','تسوية'],kTaken:['Vacation taken','إجازة مأخوذة'],kYear:['New year','بداية سنة جديدة'],
+ zenBalHint:['This balance comes from ZenHR (read by the daily sync); change it in ZenHR.','هذا الرصيد من ZenHR (تقرؤه المزامنة اليومية)؛ عدّله في ZenHR.'],
+ month:['Month','الشهر'],offDay:['Off that day','في إجازة ذلك اليوم'],calCount:['6 employee(s) off this month','6 موظف في إجازة هذا الشهر'],
+ ts:['Timesheet','كشف الدوام'],tsEmp:['Emp #','الرقم الوظيفي'],tsName:['Name','الاسم'],workDays:['Work Days','أيام العمل'],payable:['Payable Days','أيام الاستحقاق'],absent:['Absent','غياب'],vacation:['Vacation','إجازة'],unpaid:['Unpaid','غير مدفوعة'],dayOff:['Day Off','يوم راحة'],
+ lgW:['Worked hours','ساعات العمل'],lgOFF:['Rest day / holiday','يوم راحة / عطلة'],lgV:['Vacation','إجازة'],lgU:['Unpaid leave','إجازة غير مدفوعة'],lgA:['Absent','غياب'],customRange:['Custom range','فترة مخصصة'],
+ employees:['Employees','موظفين'],attRec:['Attendance Records','سجلات الحضور'],imgSub:['Image Submissions','تقارير رفع الصور'],
+ attDash:['Attendance Dashboard','لوحة الحضور']
+};
+const t=k=>T[k]?L(T[k][0],T[k][1]):k;
+
+/* ======================= icons ======================= */
+const IC={
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ calx:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 14h6"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ pin:'<path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ list:'<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+ cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+ bars:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',chevU:'<path d="M6 15l6-6 6 6"/>',
+ check:'<path d="M5 12l5 5L20 7"/>',checkc:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',dots:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ hour:'<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+ xls:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9.5 12.5l5 5M14.5 12.5l-5 5"/>',
+ wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2"/>',
+ sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ arrR:'<path d="M5 12h14M13 6l6 6-6 6"/>',arrD:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+ thumb:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ uswap:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6 1.4 0 2.6.3 3.6.8M15 15h6M18 12l3 3-3 3"/>',
+ fp:'<path d="M12 11v4M8 9a4 4 0 0 1 8 0v4a8 8 0 0 1-1 4M6 13c0 3 1 5 2 7M12 7a6 6 0 0 0-6 6M18 9v4"/>',
+ logout:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h11"/>',
+ sheet:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>'
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+/* ======================= demo data (made-up people) ======================= */
+const N={omar:['Omar Zaki','عمر زكي'],laila:['Laila Qasem','ليلى قاسم'],hadi:['Hadi Mansour','هادي منصور'],yara:['Yara Saeed','يارا سعيد'],
+ sami:['Sami Nader','سامي نادر'],sara:['Sara Fares','سارة فارس'],rami:['Rami Haddad','رامي حداد'],mona:['Mona Adel','منى عادل'],tariq:['Tariq Fouad','طارق فؤاد'],samer:['Samer Karim','سامر كريم']};
+const nm=k=>L(N[k][0],N[k][1]);
+const CL={nova:['Nova Foods','نوفا للأغذية'],bright:['Bright Home','برايت هوم']};
+const STO={olaya:['Olaya Market','سوق العليا'],malqa:['Malqa Hyper','هايبر الملقا'],corn:['Corniche Mart','كورنيش مارت'],tah:['Tahlia Center','مركز التحلية']};
+const CI={ruh:['Riyadh','الرياض'],jed:['Jeddah','جدة'],dmm:['Dammam','الدمام']};
+const TY={an:['Annual Leave','اجازة اعتيادية','#1565C0'],sick:['Sick Leave','اجازة مرضية','#C62828'],mar:['Marriage Leave','إجازة زواج','#AD1457'],unp:['Unpaid Leave','إجازة بدون راتب','#795548'],em:['Emergency Leave','اجازة طارئة','#EF6C00']};
+const ty=k=>L(TY[k][0],TY[k][1]);
+const EMP={
+ omar:{no:'10452',st:'olaya',cl:'nova',ci:'ruh',zen:1},laila:{no:'10467',st:'malqa',cl:'nova',ci:'ruh',zen:1},hadi:{no:'10488',st:'tah',cl:'bright',ci:'jed',zen:1},
+ yara:{no:'10471',st:'corn',cl:'bright',ci:'dmm',zen:1},samer:{no:'10495',st:'olaya',cl:'nova',ci:'ruh',zen:1},
+ sami:{no:'3051',st:'olaya',cl:'nova',ci:'ruh'},sara:{no:'3064',st:'malqa',cl:'nova',ci:'ruh'},rami:{no:'3072',st:'corn',cl:'bright',ci:'dmm'},mona:{no:'3085',st:'tah',cl:'bright',ci:'jed'},tariq:{no:'3091',st:'malqa',cl:'nova',ci:'ruh'}};
+const stn=k=>L(STO[EMP[k].st][0],STO[EMP[k].st][1]),cln=k=>L(CL[EMP[k].cl][0],CL[EMP[k].cl][1]),cin=k=>L(CI[EMP[k].ci][0],CI[EMP[k].ci][1]);
+// Vacations tab rows (November 2026; today is 2026-11-05)
+const VROWS=[
+ {e:'omar',ty:'an',f:'2026-11-02',to:'2026-11-08',d:7,z:1,s:'cur'},
+ {e:'laila',ty:'sick',f:'2026-11-04',to:'2026-11-05',d:2,z:1,s:'cur'},
+ {e:'hadi',ty:'mar',f:'2026-11-12',to:'2026-11-16',d:5,z:1,s:'up'},
+ {e:'sami',ty:'an',f:'2026-11-01',to:'2026-11-03',d:3,z:0,s:'past'},
+ {e:'sara',ty:'unp',f:'2026-11-10',to:'2026-11-11',d:2,z:0,s:'up'},
+ {e:'rami',ty:'sick',f:'2026-11-22',to:'2026-11-23',d:2,z:0,s:'up'}];
+const nextDay=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
+
+/* ======================= DOM helpers ======================= */
+const stage=document.getElementById('stage'), vp=document.getElementById('vp');
+const W=1440,H=810;
+const $=s=>typeof s==='string'?stage.querySelector(s):s;
+const $$=s=>[...stage.querySelectorAll(s)];
+let SC=1, ST, cur;
+const D=s=>`<span class="ltr">${s}</span>`;
+const fiH=(id,ph,cls='',val='',icn='')=>`<div class="fi ${val?'':'empty'} ${cls}${icn?' wic':''}" id="${id}" data-ph="${ph}">${icn?ic(icn):''}<span class="v">${val}</span>${cls.includes('date')?ic('cal'):''}</div>`;
+const ddH=(id,l,ph=false)=>`<div class="dd" id="${id}"><span class="lbl${ph?' ph':''}">${l}</span>${ic('chev')}</div>`;
+const kpiH=(id,cls,icn,v,l)=>`<div class="kpi ${cls}" id="${id}"><span class="kpi-i">${ic(icn)}</span><span><span class="kpi-v">${v}</span><span class="kpi-l">${l}</span></span></div>`;
+
+/* ---------- sidebar (mirrors SIDEBAR_MENU) ---------- */
+function SBM(){return [
+ [L('Overview','نظرة عامة'),[['g','dash',L('Dashboard','لوحة التحكم'),'chart',[[t('attDash'),'clock','sl-adash'],[L('Vacations','الإجازات'),'cal'],[L('Employee Map','خريطة الموظفين'),'pin']]]]],
+ [L('Operations','العمليات'),[['g','emp',t('employees'),'users',[[t('employees')],[t('attRec')],[t('ts'),0,'sl-ts'],[t('imgSub')]]],['g','forms',L('Forms','النماذج'),'list',[[L('Form Builder','منشئ النماذج')],[L('Responses','الردود')]]],['l','vac',t('vac'),'cal']]],
+ [L('Setup','الإعداد'),[['g','places',L('Places','الاماكن'),'pin',[]],['g','prod',L('Products','المنتجات'),'cart',[]],['l','clients',L('Clients','العملاء'),'brief']]],
+ [L('Admin','الإدارة'),[['g','access',L('Access Control','التحكم في الوصول'),'key',[]],['l','logs',L('Logs','السجلات'),'list'],['g','set',L('Settings','الاعدادات'),'cog',[]]]]
+];}
+function sidebarHTML(){
+ return `<aside class="sb"><div class="sb-brand"><div class="sb-logo"><img src="${LOGO}" alt="Connect Services"></div></div>
+ <div class="sb-search"><div class="sb-sbox">${ic('search')}${t('searchMenu')}</div></div>
+ <nav class="sb-nav"><div class="sb-ni" id="sbni">${SBM().map(([tt,es])=>`<div class="sb-sec"><div class="sb-st">${tt}</div>${es.map(e=>e[0]==='l'
+   ?`<div class="sb-gh" id="sg-${e[1]}">${ic(e[3])}<span class="lb">${e[2]}</span></div>`
+   :`<div class="sb-g" id="sg-${e[1]}"><div class="sb-gh">${ic(e[3])}<span class="lb">${e[2]}</span>${ic('chev','cr')}</div><div class="sb-gb"><div class="sb-gi">${e[4].map(([l,i,id])=>`<div class="sb-ln${i?' wi':''}"${id?` id="${id}"`:''}>${i?ic(i,'li'):''}${l}</div>`).join('')}</div></div></div>`).join('')}</div>`).join('')}</div></nav>
+ <div class="sb-prof"><span class="sb-av">AD</span><div class="sb-pt"><b>${L('Portal Admin','مدير البوابة')}</b><small>Connect Services · ${L('Admin','مدير')}</small></div>${ic('logout','flip')}</div></aside>`;
+}
+
+/* ---------- pages ---------- */
+function portalHTML(){return `${sidebarHTML()}
+<header class="tb"><span class="tb-ham">${ic('bars')}</span><div class="bc" id="bc"></div>
+ <div class="tb-act"><span class="tb-ib">${ic('globe')}<small>${L('EN','ع')}</small></span><span class="tb-ib">${ic('bell')}<span class="tb-bdg">3</span></span>
+ <span class="tb-pro"><span class="tb-av">AD</span><span><b>${L('Portal Admin','مدير البوابة')}</b><small>Connect Services</small></span>${ic('chev')}</span></div></header>
+<main class="pm scroll" id="pm"><div class="si">
+ <section class="pg" id="pg-dash"><div class="phd"><div class="pt"><span class="pic">${ic('clock')}</span><h1>${t('attDash')}</h1></div></div>
+  <div class="pc"><div class="kps" style="grid-template-columns:repeat(4,1fr)">${kpiH('','', 'users','124',L('Total employees','إجمالي الموظفين'))}${kpiH('','k-days','checkc','96',L('Checked in today','سجلوا الحضور اليوم'))}${kpiH('','k-up','clock','11',L('Late today','متأخرون اليوم'))}${kpiH('','k-cur','cal','8',L('On vacation today','في إجازة اليوم'))}</div>
+  <div class="card" style="height:330px;display:flex;align-items:flex-end;gap:18px;padding:24px">${[62,78,70,88,74,92,58,81,69,85].map(h=>`<i style="flex:1;height:${h}%;background:linear-gradient(var(--a),var(--p));border-radius:6px 6px 0 0;opacity:.85"></i>`).join('')}</div></div></section>
+ <section class="pg" id="pg-vac">${vacHTML()}</section>
+ <section class="pg" id="pg-ts">${tsHTML()}</section>
+</div></main>`;}
+
+function vacHTML(){return `
+<div class="phd"><div class="pt"><span class="pic">${ic('cal')}</span><div><h1>${t('vac')}</h1><div class="psub">${t('vacSub')}</div></div></div></div>
+<div class="pc">
+ <div class="vtabs" id="vtabs"><span id="tab-v" class="on">${ic('calx')}${t('tabV')}</span><span id="tab-b">${ic('wallet')}${t('tabB')}</span><span id="tab-h">${ic('star')}${t('tabH')}</span><span id="tab-c">${ic('grid')}${t('tabC')}</span></div>
+ <div class="vpn on" id="pn-v">${vlistHTML()}</div>
+ <div class="vpn" id="pn-b">${balHTML()}</div>
+ <div class="vpn" id="pn-h"></div>
+ <div class="vpn" id="pn-c">${calHTML()}</div>
+</div>`;}
+
+function vlistHTML(){return `
+ <div class="vtool"><p class="nt">${ic('info')}<span>${t('listNote')} · ${L('from','من')} ${D('2026-11-01')} ${L('vacations of employees linked to ZenHR are added in ZenHR only','تُضاف إجازات الموظفين المرتبطين بـ ZenHR في ZenHR فقط')}</span></p>
+  <div class="acts"><button class="btn lt">${ic('xls')}${t('export')}</button><button class="btn pri" id="btn-add">${ic('plus')}${t('add')}</button></div></div>
+ <div class="card flt" id="vflt">
+  <div class="ef"><label class="flab">${t('client')}</label>${ddH('f-cl',t('allClients'),true)}</div>
+  <div class="ef"><label class="flab">${t('city')}</label>${ddH('f-ci',t('allCities'),true)}</div>
+  <div class="ef"><label class="flab">${t('store')}</label>${ddH('f-st',t('allStores'),true)}</div>
+  <div class="ef"><label class="flab">${t('type')}</label>${ddH('f-ty',t('allTypes'),true)}</div>
+  <div class="ef"><label class="flab">${t('source')}</label>${ddH('f-src',t('all'))}</div>
+  <div class="ef"><label class="flab">${t('period')}</label>${ddH('f-per',t('thisMonth'))}</div>
+  <div class="ef"><label class="flab">${t('from')}</label>${fiH('f-from','','date','<span class="ltr">01/11/2026</span>')}</div>
+  <div class="ef"><label class="flab">${t('to')}</label>${fiH('f-to','','date','<span class="ltr">30/11/2026</span>')}</div>
+  <div class="ef"><label class="flab">${t('empNo')}</label>${fiH('f-no','')}</div>
+  <div class="ef w2"><label class="flab">${t('employee')}</label>${fiH('f-q',t('empSearch'))}</div>
+  <div class="ef auto"><button class="btn pri" id="btn-search">${ic('search')}${t('search')}</button></div>
+  <div class="ef auto"><button class="btn lt" id="btn-reset">${t('reset')}</button></div>
+  <div class="ef auto"><span class="chk"><span class="cbx">${ic('check')}</span>${t('showDel')}</span></div>
+ </div>
+ <div class="kps" id="vkpis" style="grid-template-columns:repeat(6,1fr)"></div>
+ <div class="card tbl vl"><div class="vr th"><span>${t('empNo')}</span><span>${t('employee')}</span><span>${t('store')}</span><span>${t('type')}</span><span>${t('from')}</span><span>${t('to')}</span><span>${t('backOn')}</span><span class="num">${t('days')}</span><span>${t('source')}</span><span>${t('status')}</span><span></span></div><div id="vrows"></div></div>
+ <section class="card vsec" id="vpend"><div class="vsec-h"><span>${ic('hour')}${t('pendTitle')} <span class="cnt">1</span></span>${ic('chevU')}</div>
+  <p class="vsec-n">${t('pendNote')}</p>
+  <div class="tbl pd" style="padding:6px 0 4px"><div class="vr th"><span>${t('employee')}</span><span>${t('store')}</span><span>${t('type')}</span><span>${t('from')}</span><span>${t('to')}</span><span>${t('status')}</span><span>${t('readAt')}</span></div>
+  <div class="vr" id="pend-1"><span><b>${nm('yara')}</b><span class="sub ltr">#10471</span></span><span>${stn('yara')}</span><span>${ty('an')}</span><span>${D('2026-11-20')}</span><span>${D('2026-11-24')}</span><span><span class="st pend">${ic('hour')}${t('pendTitle')}</span></span><span>${D('2026-11-05 02:04')}</span></div></div>
+ </section>`;}
+
+function renderVac(){
+ const rows=ST.src==='zen'?VROWS.filter(r=>r.z):VROWS;
+ const days=rows.reduce((a,r)=>a+r.d,0),zd=rows.filter(r=>r.z).reduce((a,r)=>a+r.d,0);
+ const c=k=>rows.filter(r=>r.s===k).length;
+ $('#vkpis').innerHTML=kpiH('k-tot',ST.src?'':'selected','list',rows.length,t('kTotal'))+kpiH('k-cur','k-cur','user',c('cur'),t('kCur'))+kpiH('k-up','k-up','clock',c('up'),t('kUp'))+kpiH('k-past','k-past','hist',c('past'),t('kPast'))
+  +kpiH('k-days','k-days','cal',days,`${t('kDays')} <small>· ZenHR ${zd} · iSale ${days-zd}</small>`)+kpiH('k-pend','k-pend','hour',1,t('kPend'));
+ $('#vrows').innerHTML=rows.map((r,i)=>`<div class="vr in" id="vr-${r.e}">
+  <span>${D(EMP[r.e].no)}</span><span class="nm">${nm(r.e)}</span><span>${stn(r.e)}<span class="sub">${cln(r.e)} · ${cin(r.e)}</span></span>
+  <span><span class="vtype" style="--c:${TY[r.ty][2]}">${ty(r.ty)}</span></span><span>${D(r.f)}</span><span>${D(r.to)}</span><span>${D(nextDay(r.to))}</span><span class="num">${r.d}</span>
+  <span><span class="src ${r.z?'zen':'own'}" id="src-${r.e}">${r.z?t('fromZen'):t('isale')}</span>${r.z?`<span class="sub mng">${ic('lock')} ${t('managed')}</span>`:''}</span>
+  <span><span class="st ${r.s}">${t(r.s==='cur'?'stCur':r.s==='up'?'stUp':'stPast')}</span></span><span><span class="rbtn" id="rb-${r.e}">${ic('dots')}</span></span></div>`).join('');
+}
+
+function balHTML(){return `
+ <div class="vtool"><p class="nt">${ic('info')}<span>${t('balNote')}</span></p><div class="acts"><button class="btn lt">${ic('xls')}${t('export')}</button></div></div>
+ <div class="kps" id="bkpis" style="grid-template-columns:repeat(6,1fr)">${kpiH('kb-all','selected','users',5,t('kEmps'))}${kpiH('kb-zen','k-zen','link',2,t('kFromZen'))}${kpiH('kb-own','k-own','calc',3,t('kCalc'))}${kpiH('kb-low','k-up','warn',1,t('kLow'))}${kpiH('kb-neg','k-neg','ban',0,t('kNeg'))}${kpiH('kb-none','k-past','info',0,t('kNone'))}</div>
+ <div class="card tbl bl"><div class="vr th"><span>${t('empNo')}</span><span>${t('employee')}</span><span>${t('store')}</span><span>${t('source')}</span><span class="num">${t('ent')}</span><span class="num">${t('used')}</span><span class="num">${t('remaining')}</span><span></span></div><div id="brows"></div></div>`;}
+const BAL0=()=>[{e:'omar',z:1,en:30,u:9,r:21},{e:'laila',z:1,en:21,u:4,r:17},{e:'sami',z:0,en:21,u:9,r:12},{e:'sara',z:0,en:21,u:19,r:2},{e:'rami',z:0,en:21,u:2,r:19}];
+const f1=n=>n.toFixed(1);
+function renderBal(){
+ $('#brows').innerHTML=ST.bal.map(b=>`<div class="vr${b.fl?' flash':''}" id="br-${b.e}"><span>${D(EMP[b.e].no)}</span><span class="nm">${nm(b.e)}</span><span>${stn(b.e)}<span class="sub">${cln(b.e)}</span></span>
+  <span><span class="src ${b.z?'zen':'own'}">${b.z?t('fromZen'):t('calcISale')}</span>${b.z?`<span class="sub">${L('as of','بتاريخ')} ${D('2026-11-05')}</span>`:''}</span>
+  <span class="num">${f1(b.en)}</span><span class="num">${f1(b.u)}</span><span class="num"><span class="rem${b.r<3?' low':''}">${f1(b.r)}</span></span>
+  <span>${b.z?'':`<button class="btn lt sm" id="adj-${b.e}">${ic('sliders')}${t('adjust')}</button>`}</span></div>`).join('');
+}
+
+function calHTML(){
+ const wd=L(['Su','Mo','Tu','We','Th','Fr','Sa'],['أحد','إثن','ثلا','أرب','خمي','جمع','سبت']);
+ const items={omar:[2,8,'an',1],laila:[4,5,'sick',1],hadi:[12,16,'mar',1],sami:[1,3,'an',0],sara:[10,11,'unp',0],rami:[22,23,'sick',0]};
+ const off=[];for(let d=1;d<=30;d++)off.push(Object.values(items).filter(([a,b])=>d>=a&&d<=b).length);
+ const dow=d=>new Date(Date.UTC(2026,10,d)).getUTCDay();
+ const cls=d=>(dow(d)===5||dow(d)===6?' we':'')+(d===5?' td':'');
+ let g=`<span class="nmc hd" style="align-items:flex-start">${t('employee')}</span>`;
+ for(let d=1;d<=30;d++)g+=`<span class="hd${cls(d)}"><small>${wd[dow(d)]}</small>${d}</span>`;
+ g+=`<span class="nmc opd">${t('offDay')}</span>`;for(let d=1;d<=30;d++)g+=`<span class="opd${cls(d)}">${off[d-1]||''}</span>`;
+ for(const [k,[a,b,tk,z]] of Object.entries(items)){g+=`<span class="nmc" id="cal-${k}">${nm(k)}</span>`;for(let d=1;d<=30;d++)g+=`<span class="${cls(d).trim()}">${d>=a&&d<=b?`<i class="${z?'z':''}" style="--c:${TY[tk][2]}"></i>`:''}</span>`;}
+ return `<div class="card flt"><div class="ef w2"><label class="flab">${t('month')}</label>${fiH('c-m','','date','<span class="ltr">'+L('November 2026','نوفمبر 2026')+'</span>')}</div>
+  <div class="ef"><label class="flab">${t('client')}</label>${ddH('',t('allClients'),true)}</div><div class="ef"><label class="flab">${t('city')}</label>${ddH('',t('allCities'),true)}</div>
+  <div class="ef"><label class="flab">${t('type')}</label>${ddH('',t('allTypes'),true)}</div><div class="ef"><label class="flab">${t('source')}</label>${ddH('',t('all'))}</div>
+  <div class="ef auto"><button class="btn pri">${ic('search')}${t('search')}</button></div></div>
+ <div class="card" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:16px;margin-bottom:10px"><b style="font-size:17px">${L('November 2026','نوفمبر 2026')}</b><span style="color:var(--t2);font-size:13px">${t('calCount')}</span>
+  <div class="leg" id="cal-leg" style="margin-inline-start:auto">${['an','sick','mar','unp'].map(k=>`<span><i style="--c:${TY[k][2]}"></i>${ty(k)}</span>`).join('')}<span><i style="--c:#90A4AE;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #90A4AE"></i>${t('fromZen')}</span></div></div>
+ <div class="cal" id="cal" style="grid-template-columns:170px repeat(30,1fr)">${g}</div></div>`;
+}
+
+function tsHTML(){
+ const days=16, dow=d=>new Date(Date.UTC(2026,9,d)).getUTCDay();
+ const wd=L(['Su','Mo','Tu','We','Th','Fr','Sa'],['أحد','إثن','ثلا','أرب','خمي','جمع','سبت']);
+ const rows={
+  sami:d=>dow(d)===5?'OFF':d>=12&&d<=14?'V':d===7?'A':'W',
+  sara:d=>dow(d)===5?'OFF':d===11||d===12?'U':'W',
+  omar:d=>dow(d)===5?'OFF':d>=5&&d<=8?'V':'W'};
+ const hrs=['8h','7.9h','8.1h','8h','7.8h'];
+ let g=`<span class="h">${t('tsEmp')}</span><span class="h nmc">${t('tsName')}</span>`;
+ for(let d=1;d<=days;d++)g+=`<span class="h"><small>${wd[dow(d)]}</small>${d}</span>`;
+ const tots=[['workDays','tw'],['payable','tp'],['absent','ta'],['vacation','tv'],['unpaid','tu'],['dayOff','to']];
+ g+=tots.map(([k,id])=>`<span class="h" id="th-${id}">${t(k)}</span>`).join('');
+ for(const [k,f] of Object.entries(rows)){
+  const cs=[];for(let d=1;d<=days;d++)cs.push(f(d));
+  const n=c=>cs.filter(x=>x===c).length;
+  g+=`<span>${D(EMP[k].no)}</span><span class="nmc">${nm(k)}</span>`+cs.map((c,i)=>`<span><b class="c-${c}${c==='V'?' cv':c==='U'?' cu':''}">${c==='W'?hrs[i%5]:c}</b></span>`).join('');
+  g+=`<span class="tot c-tw">${n('W')}</span><span class="tot c-tp">${n('W')+n('OFF')+n('V')}</span><span class="tot">${n('A')}</span><span class="tot c-tv">${n('V')}</span><span class="tot c-tu">${n('U')}</span><span class="tot">${n('OFF')}</span>`;
+ }
+ return `<div class="phd"><div class="pt"><span class="pic">${ic('sheet')}</span><h1>${t('ts')}</h1></div><button class="btn lt">${ic('xls')}${L('Export to Excel','تصدير إلى Excel')}</button></div>
+ <div class="pc"><div class="card flt"><div class="ef"><label class="flab">${t('client')}</label>${ddH('',t('allClients'),true)}</div><div class="ef"><label class="flab">${t('city')}</label>${ddH('',t('allCities'),true)}</div>
+  <div class="ef"><label class="flab">${t('period')}</label>${ddH('',t('customRange'))}</div><div class="ef"><label class="flab">${t('from')}</label>${fiH('','','date','<span class="ltr">01/10/2026</span>')}</div><div class="ef"><label class="flab">${t('to')}</label>${fiH('','','date','<span class="ltr">16/10/2026</span>')}</div>
+  <div class="ef auto"><button class="btn pri">${ic('search')}${t('search')}</button></div></div>
+ <div class="card"><div class="tsleg" id="tsleg"><span><b class="c-W">8h</b>${t('lgW')}</span><span><b class="c-OFF">OFF</b>${t('lgOFF')}</span><span id="lg-V"><b class="c-V">V</b>${t('lgV')}</span><span id="lg-U"><b class="c-U">U</b>${t('lgU')}</span><span><b class="c-A">A</b>${t('lgA')}</span></div>
+ <div class="ts" id="ts" style="grid-template-columns:62px 118px repeat(${days},1fr) repeat(6,62px)">${g}</div></div></div>`;
+}
+
+/* ---------- flow & "what to do when" boards ---------- */
+function flowHTML(){return `<div class="board">
+ <h2>${L('Who does what','من يفعل ماذا')}</h2><p class="lead">${L('Where a vacation starts depends on whether the employee is managed in ZenHR.','مكان تسجيل الإجازة يعتمد على ما إذا كان الموظف يُدار في ZenHR.')}</p>
+ <div class="lane z" id="lane-z"><div class="lane-h">${ic('link')}${L('Employees managed in ZenHR','الموظفون المُدارون في ZenHR')}<span class="tg">ZenHR</span></div>
+  <div class="flow">
+   <div class="fb" id="fz1"><span class="who2">${L('Employee','الموظف')}</span>${ic('send')}<b>${L('Requests leave in ZenHR','يطلب الإجازة في ZenHR')}</b><small>${L('From the ZenHR app or website, as usual.','من تطبيق أو موقع ZenHR كالمعتاد.')}</small></div>
+   <span class="arr" id="az1">${ic('arrR','flip')}</span>
+   <div class="fb" id="fz2"><span class="who2">${L('Manager','المدير')}</span>${ic('thumb')}<b>${L('Approves it in ZenHR','يوافق عليها في ZenHR')}</b><small>${L('Until then it shows in iSale as pending only.','حتى ذلك الحين تظهر في iSale كطلب معلّق فقط.')}</small></div>
+   <span class="arr" id="az2">${ic('arrR','flip')}</span>
+   <div class="fb" id="fz3"><span class="who2">${L('Automatic','تلقائي')}</span>${ic('moon')}<b>${L('Daily update, every night','تحديث يومي كل ليلة')}</b><small>${L('iSale reads the approved leave from ZenHR. Nobody needs to do anything.','يقرأ iSale الإجازات المعتمدة من ZenHR دون أي تدخل.')}</small></div>
+   <span class="arr" id="az3">${ic('arrR','flip')}</span>
+   <div class="fb" id="fz4"><span class="who2">iSale</span>${ic('calx')}<b>${L('Shows the vacation','تظهر الإجازة')}</b><small>${L('Marked','بعلامة')} <span class="src zen">${t('fromZen')}</span> — ${L('attendance and timesheet use it.','ويعتمد عليها الحضور وكشف الدوام.')}</small></div>
+  </div>
+  <div class="pendnote" id="pendnote">${ic('hour')}<span>${L('Requests waiting for approval are shown under <b>Pending approval in ZenHR</b> but are <b>not counted</b> until they are approved.','الطلبات التي تنتظر الموافقة تظهر في <b>بانتظار الموافقة في ZenHR</b> لكنها <b>لا تُحتسب</b> حتى تتم الموافقة عليها.')}</span></div>
+ </div>
+ <div class="lane f" id="lane-f"><div class="lane-h">${ic('user')}${L('Freelancers (not in ZenHR)','المستقلون (غير المسجلين في ZenHR)')}<span class="tg">iSale</span></div>
+  <div class="flow">
+   <div class="fb" id="ff1"><span class="who2">${L('Admin / HR','المسؤول / الموارد البشرية')}</span>${ic('plus')}<b>${L('Adds the vacation in iSale','يضيف الإجازة في iSale')}</b><small>${L('Vacations page → Add vacation.','صفحة الإجازات ← إضافة إجازة.')}</small></div>
+   <span class="arr" id="af1">${ic('arrR','flip')}</span>
+   <div class="fb" id="ff2"><span class="who2">iSale</span>${ic('calx')}<b>${L('Shows the vacation','تظهر الإجازة')}</b><small>${L('Marked','بعلامة')} <span class="src own">iSale</span> — ${L('it can be edited, ended early or cancelled.','ويمكن تعديلها أو إنهاؤها مبكرًا أو إلغاؤها.')}</small></div>
+  </div>
+ </div></div>`;}
+
+function whenHTML(){
+ const q=(id,icn,h,p,mini)=>`<div class="qc" id="${id}"><div class="qh"><span class="qi">${ic(icn)}</span><b>${h}</b></div>${p}<div class="mini">${mini}</div></div>`;
+ return `<div class="board"><h2>${L('What to do when…','ماذا تفعل عندما…')}</h2><p class="lead">${L('Four common situations and the answer for each.','أربع حالات شائعة والإجراء المناسب لكل منها.')}</p>
+ <div class="cards">
+ ${q('q1','ban',L('A leave is cancelled in ZenHR','تُلغى إجازة في ZenHR'),
+   `<p>${L('It <b>disappears from iSale at the next daily update</b>. There is nothing to do in iSale.','<b>تختفي من iSale عند التحديث اليومي التالي</b>. لا حاجة لأي إجراء في iSale.')}</p><p style="color:var(--t2);font-size:13px">${L('You can still find it with <b>Show cancelled / deleted</b>. Days without a check-in go back to absent.','يمكنك رؤيتها من خيار <b>عرض الملغاة / المحذوفة</b>. والأيام التي ليس فيها حضور تعود غيابًا.')}</p>`,
+   `<span class="x">${nm('laila')} · ${ty('sick')}</span><span class="src zen">${t('fromZen')}</span><span class="ar2">${ic('arrR','flip')}</span><span class="st del">${L('Cancelled / deleted','ملغاة / محذوفة')}</span>`)}
+ ${q('q2','uswap',L('An employee leaves ZenHR (e.g. becomes a freelancer)','موظف يخرج من ZenHR (مثلاً يصبح مستقلًا)'),
+   `<p>${L('Vacations that came from ZenHR <b>stay in iSale</b>. From then on they show as <b>iSale</b> vacations and follow the iSale rules; <b>new vacations are added in iSale</b>.','الإجازات التي جاءت من ZenHR <b>تبقى في iSale</b>، وتظهر بعدها كإجازات <b>iSale</b> وتتبع قواعد iSale؛ و<b>الإجازات الجديدة تُضاف في iSale</b>.')}</p><p style="color:var(--t2);font-size:13px">${L('The balance becomes “Calculated in iSale”; the Employees page shows “Not in ZenHR”.','يصبح الرصيد «محسوب في iSale»، وتظهر في صفحة الموظفين عبارة «ليس في ZenHR».')}</p>`,
+   `<span>${nm('hadi')}</span><span class="src zen">${t('fromZen')}</span><span class="ar2">${ic('arrR','flip')}</span><span class="src own">iSale</span>`)}
+ ${q('q3','fp',L('A vacation covers a day the employee worked','إجازة تشمل يومًا عمل فيه الموظف'),
+   `<p>${L('<b>Check-ins are kept.</b> Only the days without a check-in become vacation days.','<b>يبقى الحضور المسجّل كما هو.</b> والأيام التي ليس فيها تسجيل حضور فقط تصبح أيام إجازة.')}</p><p style="color:var(--t2);font-size:13px">${L('The Check step warns you first: “Checked in on 1 day(s)”.','خطوة التحقق تنبهك قبل الإضافة: «سجّل حضورًا في 1 يوم».')}</p>`,
+   `<span class="ts" style="display:flex;border:0;gap:4px;background:none"><b class="c-W" style="width:44px">8h</b><b class="c-V" style="width:44px">V</b><b class="c-OFF" style="width:44px">OFF</b><b class="c-V" style="width:44px">V</b></span><span class="tag ok">${ic('check')}${L('Worked day stays worked','يوم العمل يبقى عملًا')}</span>`)}
+ ${q('q4','lock',L('You see “Managed in ZenHR”','تظهر لك عبارة «تُدار في ZenHR»'),
+   `<p>${L('That employee is managed in ZenHR: their leave <b>must be requested and approved in ZenHR</b>, not added in iSale.','هذا الموظف يُدار في ZenHR: يجب <b>طلب إجازته والموافقة عليها في ZenHR</b>، ولا تُضاف في iSale.')}</p><p style="color:var(--t2);font-size:13px">${L('Ask the employee to request it in ZenHR; it reaches iSale the night after approval.','اطلب من الموظف تقديم الطلب في ZenHR؛ وستصل الإجازة إلى iSale في الليلة التالية للموافقة.')}</p>`,
+   `<span><b>${nm('samer')}</b> <span class="ltr" style="color:var(--t3)">#10495</span></span><span class="src zen">ZenHR</span><span class="mng">${ic('lock')} ${t('pickManaged')}</span>`)}
+ </div></div>`;}
+
+/* ======================= build ======================= */
+function build(){
+ ST={src:null,bal:BAL0()};
+ const chap=CH.filter(c=>c.num).map(c=>`<span><b>${c.num}</b>${c.s()}</span>`).join('');
+ stage.dir=AR()?'rtl':'ltr';stage.lang=LANG;
+ stage.innerHTML=`
+ <div class="layer" id="L-intro"><div class="hero"><div class="lgw"><img src="${LOGO}" alt="Connect Services"></div><h1>${L('Vacations &amp; ZenHR','الإجازات و ZenHR')}</h1><p>${L('How it works · for admins and HR','كيف يعمل النظام · للمسؤولين والموارد البشرية')}</p><div class="pills">${chap}</div></div></div>
+ <div class="layer" id="L-flow">${flowHTML()}</div>
+ <div class="layer" id="L-portal">${portalHTML()}</div>
+ <div class="layer" id="L-when">${whenHTML()}</div>
+ <div class="layer" id="L-outro"><div class="hero"><div class="done">${ic('check')}</div><h1 style="margin-top:0">${L('Vacations &amp; ZenHR in short','الإجازات و ZenHR باختصار')}</h1>
+  <ul><li>${ic('link')}${L('ZenHR employees: request and approve leave in ZenHR','موظفو ZenHR: طلب الإجازة والموافقة عليها في ZenHR')}</li><li>${ic('moon')}${L('iSale updates every night','يتحدث iSale كل ليلة')}</li><li>${ic('user')}${L('Freelancers: Vacations → Add vacation','المستقلون: الإجازات ← إضافة إجازة')}</li><li>${ic('sheet')}${L('Timesheet: V paid · U unpaid','كشف الدوام: V مدفوعة · U غير مدفوعة')}</li></ul>
+  <div class="lgw" style="margin-top:34px"><img src="${LOGO}" alt="Connect Services"></div><div class="sub2">Connect Services · iSale Portal</div></div></div>
+ <div id="ov"></div>
+ <div id="cap" class="hide"><span class="cn"></span><div><small></small><div class="tx"></div></div></div>
+ <div id="cur"><svg viewBox="0 0 28 28"><path d="M4 3l17 10.5-7.4 1.6 4.3 8.2-3.3 1.7-4.3-8.2L5 22z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>`;
+ cur=$('#cur');setXY(760,460,0);
+ renderVac();renderBal();
+}
+
+/* ======================= primitives ======================= */
+let cx=0,cy=0,seeking=false;
+function rel(el){const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left-s.left)/SC,y:(r.top-s.top)/SC,w:r.width/SC,h:r.height/SC};}
+function setXY(x,y,dur,ease){cx=x;cy=y;cur.style.transitionDuration=dur+'ms, 300ms';cur.style.transitionTimingFunction=ease?ease+', ease':'';cur.style.transform=`translate(${x}px,${y}px)`;}
+function finalRect(el){
+ const r=rel(el), sc=el.closest('.scroll'); if(!sc) return r;
+ const inner=sc.firstElementChild, ri=rel(inner), rs=rel(sc), tIn=r.y-ri.y;
+ const off=+sc.dataset.off||0, vh=sc.clientHeight, mb=+(sc.dataset.mb||110), top=tIn-off; let n=off;
+ if(top<16||top+r.h>vh-mb){n=tIn-vh*.4;n=Math.max(0,Math.min(Math.max(0,inner.offsetHeight-vh),n));}
+ if(Math.abs(n-off)>1){inner.style.transform=`translateY(${-n}px)`;sc.dataset.off=n;}else n=off;
+ return{x:r.x,w:r.w,h:r.h,y:rs.y+tIn-n};
+}
+function scrollMain(y){const sc=$('#pm');sc.dataset.off=y;sc.firstElementChild.style.transform=`translateY(${-y}px)`;}
+function cursorTo(el,dur,o={}){if(!el)return;const r=finalRect(el);setXY(r.x+r.w*(o.fx??.5)+(o.dx||0),r.y+r.h*(o.fy??.5)+(o.dy||0),dur);}
+function press(sel){
+ cur.classList.remove('p');void cur.offsetWidth;cur.classList.add('p');
+ if(seeking) return;
+ const rp=document.createElement('div');rp.className='rip';rp.style.left=cx+'px';rp.style.top=cy+'px';stage.appendChild(rp);setTimeout(()=>rp.remove(),600);
+ const el=sel&&$(sel); if(el){el.classList.add('pr');setTimeout(()=>el.classList.remove('pr'),180);}
+}
+const blurAll=()=>$$('.fi.focus').forEach(e=>e.classList.remove('focus'));
+function focusEl(sel){blurAll();const e=$(sel);e&&e.classList.add('focus');}
+function setVal(sel,v){const e=$(sel);if(!e)return;e.querySelector('.v').textContent=v;e.classList.toggle('empty',!v);}
+function layer(id){$$('.layer').forEach(l=>l.classList.toggle('on',l.id===id));}
+function curShow(v){cur.classList.toggle('vis',v);}
+function setCap(n,label,html){const c=$('#cap');c.classList.remove('hide');c.querySelector('.cn').textContent=n;c.querySelector('small').textContent=label;const tx=c.querySelector('.tx');tx.innerHTML=html;tx.classList.remove('sw2');void tx.offsetWidth;tx.classList.add('sw2');}
+function spot(sel,on=true){const e=$(sel);e&&e.classList.toggle('spot',on);}
+function on(sel,cls='on',v=true){const e=$(sel);e&&e.classList.toggle(cls,v);}
+function bc(items){$('#bc').innerHTML=items.map(([i,x])=>`<a>${ic(i)}<span>${x}</span></a>`).join('');}
+function sbGroup(id,open){const e=$('#sg-'+id);e&&e.classList.toggle('open',open);}
+function sbActive(id){$$('.sb-ln.active,.sb-gh.active').forEach(e=>e.classList.remove('active'));$$('.sb-g.has').forEach(e=>e.classList.remove('has'));const e=$('#'+id);if(e){e.classList.add('active');const g=e.closest('.sb-g');g&&g.classList.add('has');}}
+function page(id){$$('.pg').forEach(p=>p.classList.toggle('on',p.id===id));scrollMain(0);
+ if(id==='pg-vac')bc([['chart',t('home')],['cal',t('vac')]]);else if(id==='pg-ts')bc([['chart',t('home')],['sheet',t('ts')]]);else bc([['chart',t('home')],['clock',t('attDash')]]);}
+function vTab(k){['v','b','h','c'].forEach(x=>{on('#tab-'+x,'on',x===k);on('#pn-'+x,'on',x===k);});scrollMain(0);}
+function closeDD(){$$('.ddp,.menu').forEach(p=>p.remove());$$('.dd.open').forEach(d=>d.classList.remove('open'));}
+function ddOpen(sel,items,o={}){
+ closeDD();const d=$(sel),r=rel(d),ph=items.length*34+2,p=document.createElement('div');p.className='ddp';p.id='ddp';
+ p.style.left=r.x+'px';p.style.top=(r.y+r.h+ph+4>H-10?r.y-ph-4:r.y+r.h+4)+'px';p.style.width=Math.max(r.w,o.w||0)+'px';
+ p.innerHTML=items.map((it,i)=>`<div class="it${o.sel===i?' sel':''}" data-i="${i}">${it}</div>`).join('');
+ $('#ov').appendChild(p);d.classList.add('open');
+}
+function ddPick(sel,html){closeDD();const d=$(sel),l=d.querySelector('.lbl');l.innerHTML=html;l.classList.remove('ph');}
+let tid=0;
+function toastShow(id,msg){const x=document.createElement('div');x.className='toast';x.id=id;x.innerHTML=`${ic('checkc')}<span>${msg}</span>`;$('#ov').appendChild(x);}
+function modal(id,html,w,h){const m=document.createElement('div');m.className='mbg';m.id=id;m.innerHTML=`<div class="dlg" style="width:${w}px;${h?`height:${h}px`:''}">${html}</div>`;$('#ov').appendChild(m);}
+function unmodal(id){const m=$('#'+id);m&&m.remove();}
+// A callout next to an element; "end" means right in English and left in Arabic.
+function note(id,sel,place,head,html,w=290){
+ noteOff(id);const e=$(sel);if(!e)return;const r=rel(e),d=document.createElement('div');d.className='note';d.id=id;d.style.width=w+'px';
+ d.innerHTML=`<small>${head}</small>${html}`;$('#ov').appendChild(d);const h=d.offsetHeight;let x,y;
+ if(place==='end'){x=AR()?r.x-w-16:r.x+r.w+16;y=r.y+r.h/2-h/2;}
+ else if(place==='start'){x=AR()?r.x+r.w+16:r.x-w-16;y=r.y+r.h/2-h/2;}
+ else if(place==='above'){x=AR()?r.x+r.w-w:r.x;y=r.y-h-12;}
+ else {x=AR()?r.x+r.w-w:r.x;y=r.y+r.h+12;}
+ d.style.left=Math.max(12,Math.min(W-w-12,x))+'px';d.style.top=Math.max(12,Math.min(H-h-90,y))+'px';
+}
+function noteOff(id){const e=$('#'+id);e&&e.remove();}
+const notesOff=()=>$$('.note').forEach(n=>n.remove());
+
+/* ======================= timeline DSL ======================= */
+const E=[];let base=0;
+const at=(t0,fn)=>E.push({t:base+t0,fn,o:E.length});
+const mv=(t0,sel,dur=450,o)=>at(t0,()=>cursorTo($(sel),dur,o));
+const clk=(t0,sel,fn)=>at(t0,()=>{press(sel);fn&&fn();});
+function mc(t0,sel,fn,dur=450,o){mv(t0,sel,dur,o);clk(t0+dur+60,sel,()=>{const el=$(sel);if(el&&el.classList.contains('fi'))focusEl(sel);else blurAll();fn&&fn();});return t0+dur+60;}
+// Types the English or the Arabic text (same number of steps, whichever is longer).
+function typ(t0,sel,en,ar,step=70,after){const n=Math.max(en.length,ar.length);at(t0,()=>focusEl(sel));
+ for(let i=1;i<=n;i++)at(t0+i*step,()=>{const s=L(en,ar),v=s.slice(0,Math.ceil(i*s.length/n));setVal(sel,v);after&&after(v);});return t0+n*step;}
+function DD(t0,sel,items,i,o={}){
+ const c=mc(t0,sel,()=>ddOpen(sel,items(),o),o.dur||420), it=`#ddp [data-i="${i}"]`;
+ mv(c+250,it,330,{fx:.3});at(c+550,()=>{const e=$(it);e&&e.classList.add('hl');});
+ clk(c+730,it,()=>{ddPick(sel,items()[i]);o.after&&o.after();});
+ return c+730;
+}
+function toast(t0,msg,dur=2600){const id='t'+(tid++);at(t0,()=>toastShow(id,msg()));at(t0+dur,()=>{const e=$('#'+id);e&&e.classList.add('out');});at(t0+dur+400,()=>{const e=$('#'+id);e&&e.remove();});}
+let SCN=0;
+const cap=(t0,en,ar)=>{const n=SCN,s=CHS[n];at(t0,()=>setCap(n,s(),L(en,ar)));};
+
+/* ======================= chapters ======================= */
+const CHS=[null,
+ ()=>L('Who does what','من يفعل ماذا'),
+ ()=>L('Reading the Vacations page','قراءة صفحة الإجازات'),
+ ()=>L('Adding a vacation for a freelancer','إضافة إجازة لموظف مستقل'),
+ ()=>L('Balances','الأرصدة'),
+ ()=>L('What to do when…','ماذا تفعل عندما…'),
+ ()=>L('Timesheet codes','رموز كشف الدوام')];
+
+/* ======================= scenes ======================= */
+function S_intro(){at(0,()=>{layer('L-intro');curShow(false);$('#cap').classList.add('hide');});return 4500;}
+
+function S_who(){
+ const C=(t0,en,ar)=>cap(t0,en,ar);
+ at(0,()=>{layer('L-flow');curShow(false);});
+ C(300,'Two kinds of employees: those <b>managed in ZenHR</b> and <b>freelancers</b>','نوعان من الموظفين: <b>المُدارون في ZenHR</b> و<b>المستقلون</b>');
+ at(900,()=>on('#lane-z'));
+ at(2600,()=>{on('#fz1');on('#fz1','hot');});
+ C(2600,'An employee in ZenHR <b>requests leave in ZenHR</b>','الموظف المسجّل في ZenHR <b>يطلب الإجازة في ZenHR</b>');
+ at(5000,()=>{on('#fz1','hot',false);on('#az1');on('#fz2');on('#fz2','hot');});
+ C(5000,'Their manager <b>approves it in ZenHR</b>','ومديره <b>يوافق عليها في ZenHR</b>');
+ at(7600,()=>{on('#fz2','hot',false);on('#az2');on('#fz3');on('#fz3','hot');});
+ C(7600,'Every night iSale <b>updates itself</b> from ZenHR — nobody has to do anything','كل ليلة <b>يتحدّث iSale تلقائيًا</b> من ZenHR — دون أي تدخل');
+ at(10200,()=>{on('#fz3','hot',false);on('#az3');on('#fz4');on('#fz4','hot');});
+ C(10200,'The vacation appears in iSale marked <b>From ZenHR</b>','تظهر الإجازة في iSale بعلامة <b>من ZenHR</b>');
+ at(12800,()=>{on('#fz4','hot',false);on('#pendnote');});
+ C(12800,'Requests not approved yet are shown as <b>pending</b> and <b>not counted</b>','الطلبات غير المعتمدة بعد تظهر <b>معلّقة</b> و<b>لا تُحتسب</b>');
+ at(15800,()=>{on('#lane-f');});
+ at(16600,()=>{on('#ff1');on('#ff1','hot');});
+ C(15800,'Freelancers are <b>not in ZenHR</b>: an admin <b>adds their vacations in iSale</b>','المستقلون <b>غير مسجلين في ZenHR</b>: يضيف المسؤول <b>إجازاتهم في iSale</b>');
+ at(19000,()=>{on('#ff1','hot',false);on('#af1');on('#ff2');on('#ff2','hot');});
+ C(19000,'Those vacations are marked <b>iSale</b>','وتظهر هذه الإجازات بعلامة <b>iSale</b>');
+ return 22000;
+}
+
+function S_page(){
+ const C=(t0,en,ar)=>cap(t0,en,ar);
+ at(0,()=>{layer('L-portal');page('pg-dash');sbGroup('dash',true);sbActive('sl-adash');});at(500,()=>curShow(true));
+ C(300,'Open <b>Vacations</b> from the sidebar (Operations)','افتح <b>الإجازات</b> من القائمة الجانبية (العمليات)');
+ let t0=mc(900,'#sg-vac',()=>{sbActive('sg-vac');sbGroup('dash',false);page('pg-vac');vTab('v');},700);
+ C(t0+200,'Four tabs: <b>Vacations</b> · <b>Balances</b> · <b>Official Holidays</b> · <b>Calendar</b>','أربعة تبويبات: <b>الإجازات</b> · <b>الأرصدة</b> · <b>العطل الرسمية</b> · <b>التقويم</b>');
+ at(t0+300,()=>spot('#vtabs'));mv(t0+400,'#tab-b',500);mv(t0+1300,'#tab-h',400);mv(t0+2100,'#tab-c',400);
+ at(t0+3200,()=>spot('#vtabs',false));
+ C(t0+3300,'Each vacation shows where it comes from: <b>From ZenHR</b> or <b>iSale</b>','كل إجازة تُظهر مصدرها: <b>من ZenHR</b> أو <b>iSale</b>');
+ mv(t0+3400,'#src-omar',600);at(t0+3500,()=>spot('#src-omar'));
+ at(t0+4700,()=>{spot('#src-omar',false);spot('#src-sami');});mv(t0+4700,'#src-sami',500);
+ at(t0+6000,()=>spot('#src-sami',false));
+ C(t0+6100,'ZenHR vacations are <b>read-only</b> here: change or cancel them in ZenHR','إجازات ZenHR <b>للعرض فقط</b> هنا: عدّلها أو ألغها في ZenHR');
+ t0=mc(t0+6200,'#rb-omar',()=>{const r=rel($('#rb-omar')),m=document.createElement('div');m.className='menu';m.id='rmenu';
+   m.style.top=(r.y+r.h+6)+'px';m.style.left=(AR()?r.x:r.x+r.w-270)+'px';m.style.width='270px';
+   m.innerHTML=`<div>${ic('user')}${t('openEmp')}</div><p>${ic('lock')}<span>${t('managedHint')}</span></p>`;$('#ov').appendChild(m);},500);
+ at(t0+2800,()=>closeDD());
+ C(t0+2900,'iSale vacations (freelancers) can be edited, ended early, cancelled or deleted','إجازات iSale (المستقلون) يمكن تعديلها أو إنهاؤها مبكرًا أو إلغاؤها أو حذفها');
+ mv(t0+3000,'#rb-sara',500);
+ t0+=5600;
+ C(t0,'Pending ZenHR requests: click <b>Pending in ZenHR</b>','طلبات ZenHR المعلّقة: اضغط <b>بانتظار الموافقة في ZenHR</b>');
+ t0=mc(t0+200,'#k-pend',()=>{},500);
+ mv(t0+300,'#pend-1',700,{fx:.3});
+ at(t0+1200,()=>spot('#vpend'));
+ C(t0+1200,'They are <b>shown, not counted</b>: they become vacations only once approved in ZenHR','<b>تظهر ولا تُحتسب</b>: تصبح إجازات فقط بعد الموافقة عليها في ZenHR');
+ at(t0+1500,()=>note('n1','#vpend','above',L('Pending','معلّقة'),L('Not in the <b>Days</b> count, not on attendance, not on the timesheet — until a manager approves it in ZenHR.','لا تدخل في عدد <b>الأيام</b> ولا في الحضور ولا في كشف الدوام — حتى يوافق عليها المدير في ZenHR.'),380));
+ at(t0+5600,()=>{spot('#vpend',false);notesOff();});
+ t0+=5800;
+ C(t0,'Filters: client, city, store, type, <b>source</b>, period, dates and employment number','الفلاتر: العميل والمدينة والفرع والنوع و<b>المصدر</b> والفترة والتواريخ والرقم الوظيفي');
+ mv(t0+100,'#f-cl',700);at(t0+300,()=>spot('#vflt'));at(t0+2200,()=>spot('#vflt',false));
+ t0=DD(t0+2300,'#f-per',()=>[t('thisMonth'),t('lastMonth'),t('nextMonth'),t('thisYear'),t('allDates'),t('custom')],0,{dur:450});
+ C(t0+100,'Show only the vacations that came from ZenHR: <b>Source → From ZenHR</b>, then <b>Search</b>','لعرض إجازات ZenHR فقط: <b>المصدر ← من ZenHR</b> ثم <b>بحث</b>');
+ t0=DD(t0+300,'#f-src',()=>[t('all'),t('fromZen'),t('isale')],1);
+ t0=mc(t0+300,'#btn-search',()=>{ST.src='zen';renderVac();},500);
+ at(t0+300,()=>spot('#k-days'));mv(t0+300,'#k-days',600);
+ C(t0+300,'The cards follow the filters; <b>Days</b> shows the split ZenHR / iSale','البطاقات تتبع الفلاتر؛ و<b>الأيام</b> تُظهر التقسيم بين ZenHR و iSale');
+ at(t0+3000,()=>spot('#k-days',false));
+ t0=mc(t0+3100,'#btn-reset',()=>{ST.src=null;renderVac();ddPick('#f-src',t('all'));},500);
+ C(t0+200,'<b>Calendar</b>: who is off each day of the month','<b>التقويم</b>: من في إجازة في كل يوم من الشهر');
+ t0=mc(t0+500,'#tab-c',()=>vTab('c'),600);
+ mv(t0+400,'#cal-omar',600,{fx:.9});
+ at(t0+800,()=>note('n2','#cal-leg','below',t('tabC'),L('One colour per vacation type. A white inner border marks vacations that came from ZenHR.','لون لكل نوع إجازة، والإطار الأبيض الداخلي يميّز الإجازات القادمة من ZenHR.'),320));
+ at(t0+4600,()=>notesOff());
+ return t0+4900;
+}
+
+// "Choose employees": one field that opens the list (dropdown + search), employees in scope by employment number.
+const PICKF=['sami','sara','rami','mona','tariq'], PICKZ=['omar','samer'];
+function addDlg(){
+ const st=[1,2,3].map(s=>`<li id="stp-${s}" class="${s===1?'on':''}"><span class="no">${s}</span>${t('step'+s)}</li>`).join('');
+ modal('dadd',`<div class="dlg-h"><b>${t('add')}</b>${ic('x')}</div><ol class="steps">${st}</ol><div class="dlg-b" id="ab"></div>
+  <div class="dlg-f" id="af"></div>`,940,690);
+ who();
+}
+function who(){
+ $('#ab').innerHTML=`<p class="banner">${ic('info')}<span>${t('zenNote')}</span></p>
+  <div class="modes"><div class="mode on" id="m-s">${ic('search')}<span><b>${t('modeS')}</b><small>${t('modeSH')}</small></span></div><div class="mode" id="m-g">${ic('users')}<span><b>${t('modeG')}</b><small>${t('modeGH')}</small></span></div></div>
+  <label class="flab">${t('searchLabel')}</label><div class="pick" id="pick"><div class="dd" id="pq"><span class="lbl ph" id="pq-l">${ic('users')} ${t('pickChoose')}</span>${ic('chev')}</div></div><span class="hint">${t('pickHint')}</span>
+  <div class="picked-h"><b id="pcount">${L('0 employee(s)','0 موظف')}</b><span class="lnk" style="margin-inline-start:auto">${t('clearAll')}</span></div><div class="chips" id="chips"><span style="color:var(--t3);font-size:13px">${t('nobody')}</span></div>`;
+ $('#af').innerHTML=`<button class="btn lt">${t('cancel')}</button><button class="btn pri dis" id="b-next">${t('next')} ${ic('arrR','flip')}</button>`;
+}
+function plist(open){
+ const p=$('#plist');p&&p.remove();on('#pq','open',!!open);if(!open)return;
+ const ks=ST.hideZen?PICKF:PICKF.concat(PICKZ);
+ const d=document.createElement('div');d.className='plist';d.id='plist';
+ d.innerHTML=`<div class="ptop"><div class="fi wic empty" data-ph="${t('pickSearch')}">${ic('search')}<span class="v"></span></div>
+  <div class="pfl"><span class="dd sm2"><span class="lbl">${t('allClients')}</span>${ic('chev')}</span><span class="dd sm2"><span class="lbl">${t('allCities')}</span>${ic('chev')}</span><span class="dd sm2"><span class="lbl">${t('allStores')}</span>${ic('chev')}</span></div>
+  <div class="pbar"><span class="ptg" id="p-hide"><span class="cbx${ST.hideZen?' on':''}">${ic('check')}</span>${t('pickHide')}</span><span class="pba"><span class="lnk" id="p-all">${t('pickAll')}</span><span class="lnk">${t('pickClear')}</span></span></div></div>
+  <div class="plw">${ks.map(k=>{const z=!!EMP[k].zen,pk=ST.picked.includes(k);return `<div class="opt${pk?' picked':''}${z?' locked':''}" id="po-${k}"><span class="ck">${pk?ic('check'):''}</span><span><span class="l1"><b>${nm(k)}</b><span class="no ltr">#${EMP[k].no}</span>${z?'<span class="zt">ZenHR</span>':''}</span>
+   <span class="l2">${stn(k)} · ${cln(k)}${z?` · <span class="lk">${ic('lock')} ${t('pickManaged')}</span>`:''}</span></span></div>`;}).join('')}</div>
+  <div class="pft"><span>${L(`${ks.length} shown`,`المعروض ${ks.length}`)}</span><b>${L(`${ST.picked.length} selected`,`تم اختيار ${ST.picked.length}`)}</b></div>`;
+ $('#pick').appendChild(d);
+ if(!ST.hideZen){const w=d.querySelector('.plw');w.scrollTop=w.scrollHeight;}
+}
+function chips(){
+ $('#pcount').textContent=L(`${ST.picked.length} employee(s)`,`${ST.picked.length} موظف`);
+ const l=$('#pq-l');l.innerHTML=`${ic('users')} ${ST.picked.length?L(`${ST.picked.length} selected`,`تم اختيار ${ST.picked.length}`):t('pickChoose')}`;l.classList.toggle('ph',!ST.picked.length);
+ $('#chips').innerHTML=ST.picked.map(k=>`<span class="chip"><b>${nm(k)}</b><small class="ltr">#${EMP[k].no}</small>${ic('x')}</span>`).join('');
+ on('#b-next','dis',!ST.picked.length);
+}
+function what(){
+ [1,2,3].forEach(s=>{on('#stp-'+s,'on',s===2);on('#stp-'+s,'past',s<2);});
+ $('#ab').innerHTML=`<p class="who">${ic('users')}${L('For 3 employee(s)','لـ 3 موظف')} <span class="lnk">${t('change')}</span></p>
+  <div class="g2"><div class="span2"><label class="flab">${t('type')} <em>*</em></label>${ddH('a-ty',t('chooseType'),true)}<span class="hint" id="a-tyh"></span></div>
+  <div><label class="flab">${t('from')} <em>*</em></label>${fiH('a-from','dd/mm/yyyy','date')}</div><div><label class="flab">${t('to')} <em>*</em></label>${fiH('a-to','dd/mm/yyyy','date')}</div>
+  <div class="span2" id="a-days"><div class="dbox"><div class="dbx" id="dbx-c"><span class="n" id="n-cal">—</span><span><b>${t('calDays')}</b><small>${t('calDaysH')}</small></span></div>
+   <div class="dbx cnt2" id="dbx-n"><span class="n" id="n-cnt">—</span><span><b>${t('counted')}</b><small>${t('countedH')}</small></span></div></div><p class="dnote" id="a-hol" style="visibility:hidden">${ic('star')}<span>${t('holInside')}: ${L('National Day','اليوم الوطني')} · ${D('2026-09-23')}</span></p></div>
+  <div class="span2"><label class="flab">${t('comment')} <small style="font-weight:400;color:var(--t3)">(${t('optional')})</small></label>${fiH('a-com','','area')}</div></div>`;
+ $('#af').innerHTML=`<button class="btn lt">${ic('arrR','flip2')}${t('back')}</button><button class="btn pri" id="b-check">${ic('search')}${t('check')}</button>`;
+}
+function checkStep(done){
+ [1,2,3].forEach(s=>{on('#stp-'+s,'on',s===3&&!done);on('#stp-'+s,'past',s<3||done);});
+ const hol=`<span class="sub wrn">${ic('star')} ${t('holInside')}: ${L('National Day','اليوم الوطني')} · ${D('2026-09-23')}</span>`;
+ const row=(k,ok,bal,notes)=>`<div class="vr ${ok?'wr':'ref'}" id="ck-${k}"><span><b>${nm(k)}</b><span class="sub ltr">#${EMP[k].no}</span></span>
+  <span><span class="st ${ok?'cur':'del'}">${ic(ok?'check':'ban')}${ok?(done?t('added'):t('ok')):t('refused')}</span>${ok?'':`<span class="sub">${t('overlap')}</span>`}</span>
+  <span class="num"><b>6</b><span class="sub">${L('of 7 calendar','من 7 تقويمي')}</span></span><span>${D(bal)}</span><span>${notes}${hol}</span></div>`;
+ $('#ab').innerHTML=`<p class="who"><span class="vtype" style="--c:${TY.an[2]}">${ty('an')}</span> ${D('2026-09-21 → 2026-09-27')} <span>· ${L('7 calendar day(s)','7 يوم تقويمي')}</span></p>
+  <p class="csum" id="csum">${done?`<span class="st cur">${ic('check')}${L('2 vacation(s) added','تمت إضافة 2 إجازة')}</span><span class="st del">${ic('ban')}${L('1 refused','1 مرفوضة')}</span>`
+   :`<span class="st cur">${ic('check')}${L('2 can be added','2 يمكن إضافتها')}</span><span class="st del">${ic('ban')}${L('1 refused','1 مرفوضة')}</span><span class="st up">${ic('warn')}${L('2 with warnings','2 مع تنبيهات')}</span><span class="st past" id="c-tot">${ic('cal')}${L('Total days counted: 12','إجمالي الأيام المحتسبة: 12')}</span>`}</p>
+  <div class="card tbl ck" style="box-shadow:none;border:1px solid var(--bd)"><div class="vr th"><span>${t('employee')}</span><span>${t('result')}</span><span class="num">${t('counted')}</span><span>${t('balance')}</span><span>${t('notes')}</span></div>
+  ${row('rami',0,'19 → 13',`<span class="sub">${ic('calx')} ${t('overlapWith')} ${D('2026-09-24 → 2026-09-25')}</span>`)}
+  ${row('sami',1,'18 → 12','')}
+  ${row('sara',1,'8 → 2',`<span class="sub wrn">${ic('warn')} ${L('Checked in on 1 day(s)','سجّل حضورًا في 1 يوم')}: ${D('2026-09-21')}</span>`)}</div>
+  ${done?'':`<p class="hint" style="font-size:12.5px">${t('checkedHint')}</p>`}`;
+ $('#af').innerHTML=done?`<button class="btn pri" id="b-close">${t('close')}</button>`:`<button class="btn lt">${t('back')}</button><button class="btn pri" id="b-addfor">${ic('check')}${L('Add for 2 employee(s)','إضافة لـ 2 موظف')}</button>`;
+}
+
+function S_add(){
+ const C=(t0,en,ar)=>cap(t0,en,ar);
+ at(0,()=>{layer('L-portal');page('pg-vac');vTab('v');sbActive('sg-vac');ST.picked=[];ST.hideZen=true;curShow(true);});
+ C(100,'Freelancers only: click <b>Add vacation</b>','للمستقلين فقط: اضغط <b>إضافة إجازة</b>');
+ let t0=mc(400,'#btn-add',()=>{ST.picked=[];ST.hideZen=true;addDlg();},700);
+ C(t0+200,'Step 1 <b>Who</b>: choose employees from the list…','الخطوة 1 <b>من</b>: اختر الموظفين من القائمة…');
+ at(t0+300,()=>spot('#m-s'));at(t0+1600,()=>{spot('#m-s',false);spot('#m-g');});mv(t0+300,'#m-s',500);mv(t0+1600,'#m-g',450);
+ C(t0+1600,'…or take <b>everyone in a client / city / store</b>','…أو اختر <b>كل موظفي عميل / مدينة / فرع</b>');
+ at(t0+3400,()=>spot('#m-g',false));
+ C(t0+3500,'Click <b>Choose employees</b>: the employees you manage open at once, by employment number','اضغط <b>اختر الموظفين</b>: تظهر فورًا قائمة الموظفين التابعين لك مرتبة بالرقم الوظيفي');
+ t0=mc(t0+3600,'#pq',()=>plist(true),500,{fx:.3});
+ C(t0+1800,'At the top: a search box, client / city / store filters and <b>Hide ZenHR employees</b> (on)','في الأعلى: مربع بحث وفلاتر العميل / المدينة / الفرع و<b>إخفاء موظفي ZenHR</b> (مفعّل)');
+ at(t0+1900,()=>spot('.ptop'));mv(t0+1900,'.ptop .fi',500,{fx:.3});mv(t0+3300,'#p-hide',450,{fx:.2});
+ at(t0+4800,()=>spot('.ptop',false));
+ C(t0+4900,'Tick the employees; the list stays open. <b>Select all shown</b> takes everyone listed','حدّد الموظفين؛ تبقى القائمة مفتوحة. و<b>اختيار كل المعروضين</b> يحدد الجميع');
+ t0=mc(t0+5000,'#po-sami',()=>{ST.picked.push('sami');plist(true);chips();},500,{fx:.3});
+ t0=mc(t0+350,'#po-sara',()=>{ST.picked.push('sara');plist(true);chips();},350,{fx:.3});
+ t0=mc(t0+350,'#po-rami',()=>{ST.picked.push('rami');plist(true);chips();},350,{fx:.3});
+ mv(t0+400,'#p-all',450);
+ C(t0+1600,'Untick <b>Hide ZenHR employees</b>: they show greyed out — <b>Managed in ZenHR</b> — and cannot be picked','ألغِ <b>إخفاء موظفي ZenHR</b>: يظهرون باهتين — <b>يُدار في ZenHR</b> — ولا يمكن اختيارهم');
+ t0=mc(t0+1700,'#p-hide',()=>{ST.hideZen=false;plist(true);},450,{fx:.15});
+ mv(t0+300,'#po-samer',500,{fx:.3});at(t0+400,()=>spot('#po-samer'));
+ at(t0+800,()=>note('n1','#po-samer','end','ZenHR',L('Their leave is requested and approved in ZenHR.','إجازته تُطلب ويُوافق عليها في ZenHR.'),230));
+ at(t0+4300,()=>{spot('#po-samer',false);notesOff();});
+ t0=mc(t0+4400,'#pq',()=>plist(false),500,{fx:.3});
+ C(t0+200,'The picked employees show as chips under the field. Click <b>Next</b>','يظهر الموظفون المختارون كبطاقات تحت الحقل. اضغط <b>التالي</b>');
+ at(t0+300,()=>spot('#chips'));at(t0+1800,()=>spot('#chips',false));
+ t0=mc(t0+1900,'#b-next',()=>what(),500);
+ C(t0+200,'Step 2 <b>What</b>: the vacation type…','الخطوة 2 <b>ماذا</b>: نوع الإجازة…');
+ t0=DD(t0+400,'#a-ty',()=>[ty('an'),ty('sick'),ty('em'),ty('unp')],0,{after:()=>{$('#a-tyh').textContent=t('usesBal');}});
+ C(t0+200,'…and the dates','…والتواريخ');
+ t0=mc(t0+300,'#a-from',null,450,{fx:.3});t0=typ(t0+80,'#a-from','21/09/2026','21/09/2026',55);
+ t0=mc(t0+200,'#a-to',null,450,{fx:.3});t0=typ(t0+80,'#a-to','27/09/2026','27/09/2026',55);
+ at(t0+300,()=>{blurAll();$('#n-cal').textContent='7';$('#n-cnt').textContent='6';$('#a-hol').style.visibility='visible';});
+ C(t0+300,'<b>Calendar days</b>: 7 · <b>Days counted</b>: 6 = calendar days minus official holidays','<b>الأيام التقويمية</b>: 7 · <b>الأيام المحتسبة</b>: 6 = الأيام التقويمية ناقص العطل الرسمية');
+ at(t0+500,()=>spot('#dbx-c'));mv(t0+500,'#dbx-c',500);
+ at(t0+2000,()=>{spot('#dbx-c',false);spot('#dbx-n');});mv(t0+2000,'#dbx-n',450);
+ at(t0+3400,()=>{spot('#dbx-n',false);spot('#a-hol');});mv(t0+3400,'#a-hol',450,{fx:.3});
+ at(t0+5200,()=>spot('#a-hol',false));
+ t0=mc(t0+5400,'#b-check',()=>checkStep(false),600);
+ C(t0+200,'Step 3 <b>Check</b>: nothing is saved yet. Each employee is OK or refused, with the reason','الخطوة 3 <b>التحقق</b>: لم يُحفظ شيء بعد. كل موظف مقبول أو مرفوض مع ذكر السبب');
+ at(t0+400,()=>spot('#ck-rami'));mv(t0+400,'#ck-rami',600,{fx:.3});
+ at(t0+2900,()=>{spot('#ck-rami',false);spot('#ck-sara');});mv(t0+2900,'#ck-sara',500,{fx:.85});
+ C(t0+2900,'Warnings: days they <b>checked in</b> and <b>official holidays inside</b>','التنبيهات: أيام <b>سجّل فيها حضورًا</b> و<b>عطل رسمية داخل الفترة</b>');
+ at(t0+5900,()=>{spot('#ck-sara',false);spot('#c-tot');});mv(t0+5900,'#c-tot',500);
+ C(t0+5900,'<b>Days counted</b> for each employee, and the total','<b>الأيام المحتسبة</b> لكل موظف والإجمالي');
+ at(t0+7900,()=>spot('#c-tot',false));
+ C(t0+8000,'Click <b>Add for 2 employee(s)</b> — the refused one is skipped','اضغط <b>إضافة لـ 2 موظف</b> — ويُستثنى المرفوض');
+ t0=mc(t0+8200,'#b-addfor',()=>checkStep(true),600);
+ C(t0+200,'Done: 2 vacations added, marked <b>iSale</b>','تم: أُضيفت إجازتان بعلامة <b>iSale</b>');
+ mv(t0+300,'#csum',500,{fx:.2});
+ t0=mc(t0+2600,'#b-close',()=>unmodal('dadd'),500);
+ return t0+900;
+}
+
+function adjDlg(){
+ modal('dadj',`<div class="dlg-h"><b>${L('Adjust balance — ','تعديل الرصيد — ')}${nm('sami')}</b>${ic('x')}</div>
+  <div class="dlg-b adj"><p style="margin:0 0 14px">${t('adjNow')} <b>12</b></p><label class="flab">${t('adjDays')} <em>*</em></label>${fiH('aj-d','+2 / -1','ltr')}<span class="hint" id="aj-after" style="visibility:hidden">${t('adjAfter')} 14</span>
+  <div style="margin-top:14px"><label class="flab">${t('reason')} <em>*</em></label>${fiH('aj-r','','area')}</div></div>
+  <div class="dlg-f"><button class="btn lt">${t('cancel')}</button><button class="btn pri" id="aj-save">${ic('check')}${t('save')}</button></div>`,520);
+}
+function histDlg(){
+ const r=(w,k,y,c,ba,rs,by)=>`<div class="vr"><span>${D(w)}</span><span>${k} <span class="sub">${y}</span></span><span class="num"><b class="${c>0?'plus':'minus'}">${D((c>0?'+':'−')+Math.abs(c))}</b></span><span class="num">${D(ba)}</span><span style="white-space:normal">${rs}</span><span>${by}</span></div>`;
+ const me=L('Portal Admin','مدير البوابة');
+ modal('dhis',`<div class="dlg-h"><b>${L('Balance history — ','سجل الرصيد — ')}${nm('sami')}</b>${ic('x')}</div>
+  <div class="dlg-b"><div class="hsum"><span class="src own">${t('calcISale')}</span><span>${t('ent')}: <b>21</b></span><span>${t('used')}: <b>7</b></span><span>${t('remaining')}: <b>14</b></span></div>
+  <div class="card tbl hs" style="box-shadow:none;border:1px solid var(--bd)"><div class="vr th"><span>${t('when')}</span><span>${t('chg')}</span><span class="num">${t('days')}</span><span class="num">${t('ba')}</span><span>${t('reason')}</span><span>${t('by')}</span></div>
+  <div id="h-new">${r('2026-11-05 10:42',t('kAdj'),2026,2,'12 → 14',L('Worked on a public holiday','عمل في يوم عطلة رسمية'),me)}</div>
+  ${r('2026-11-05 10:31',t('kTaken'),2026,-6,'18 → 12','—',me)}${r('2026-10-28 09:15',t('kTaken'),2026,-3,'21 → 18','—',me)}${r('2026-01-01 00:05',t('kYear'),2026,21,'0 → 21','—','—')}</div></div>
+  <div class="dlg-f"><button class="btn lt">${ic('user')}${t('openEmp')}</button><button class="btn lt">${ic('sliders')}${t('adjust')}</button><button class="btn pri" id="h-close">${t('close')}</button></div>`,980);
+}
+function S_bal(){
+ const C=(t0,en,ar)=>cap(t0,en,ar);
+ at(0,()=>{layer('L-portal');page('pg-vac');sbActive('sg-vac');curShow(true);});
+ C(100,'Open the <b>Balances</b> tab','افتح تبويب <b>الأرصدة</b>');
+ let t0=mc(300,'#tab-b',()=>vTab('b'),600);
+ C(t0+200,'ZenHR employees: balance <b>From ZenHR</b>, with the date it is for','موظفو ZenHR: الرصيد <b>من ZenHR</b> مع تاريخه');
+ at(t0+300,()=>spot('#br-omar'));mv(t0+300,'#br-omar span:nth-child(4)',600,{fx:.3});
+ at(t0+800,()=>note('n1','#br-omar','below',L('From ZenHR','من ZenHR'),t('zenBalHint'),340));
+ at(t0+4600,()=>{spot('#br-omar',false);notesOff();spot('#br-sami');});
+ C(t0+4600,'Freelancers: <b>Calculated in iSale</b> from their vacation rules','المستقلون: <b>محسوب في iSale</b> حسب قواعد الإجازات');
+ mv(t0+4700,'#br-sami span:nth-child(4)',500,{fx:.3});
+ at(t0+7200,()=>spot('#br-sami',false));
+ C(t0+7300,'<b>Adjust</b> exists only for employees not in ZenHR, and needs a reason','زر <b>تعديل الرصيد</b> موجود فقط للموظفين غير المسجلين في ZenHR، ويتطلب ذكر السبب');
+ t0=mc(t0+7500,'#adj-sami',()=>adjDlg(),600);
+ t0=mc(t0+400,'#aj-d',null,400,{fx:.3});t0=typ(t0+100,'#aj-d','2','2',100);
+ at(t0+200,()=>{$('#aj-after').style.visibility='visible';});
+ t0=mc(t0+500,'#aj-r',null,400,{fx:.2,fy:.3});t0=typ(t0+100,'#aj-r','Worked on a public holiday','عمل في يوم عطلة رسمية',45);
+ t0=mc(t0+400,'#aj-save',()=>{unmodal('dadj');const b=ST.bal.find(x=>x.e==='sami');b.r=14;b.u=7;b.fl=1;renderBal();},500);
+ toast(t0+100,()=>L(`${nm('sami')}: 2 day(s)`,`${nm('sami')}: 2 يوم`));
+ C(t0+200,'Every change is kept: click a row to see its <b>balance history</b>','كل تغيير محفوظ: اضغط على الصف لعرض <b>سجل الرصيد</b>');
+ t0=mc(t0+1600,'#br-sami .nm',()=>histDlg(),600);
+ at(t0+600,()=>spot('#h-new'));mv(t0+600,'#h-new',500,{fx:.6});
+ C(t0+600,'Who changed it, when, by how many days, before → after, and why','من غيّره ومتى وبكم يوم، وقبل ← بعد، والسبب');
+ at(t0+4800,()=>spot('#h-new',false));
+ t0=mc(t0+5000,'#h-close',()=>unmodal('dhis'),500);
+ return t0+900;
+}
+
+function S_when(){
+ const C=(t0,en,ar)=>cap(t0,en,ar);
+ at(0,()=>{layer('L-when');curShow(false);closeDD();$$('#ov .mbg').forEach(m=>m.remove());});
+ const step=(t0,id)=>{at(t0,()=>{$$('.qc.hot').forEach(q=>q.classList.remove('hot'));on('#'+id);on('#'+id,'hot');});};
+ step(700,'q1');C(700,'Cancelled in ZenHR → it <b>disappears from iSale</b> at the next daily update','أُلغيت في ZenHR ← <b>تختفي من iSale</b> عند التحديث اليومي التالي');
+ step(5400,'q2');C(5400,'Left ZenHR → old ZenHR vacations <b>stay</b>; new ones are <b>added in iSale</b>','خرج من ZenHR ← إجازات ZenHR السابقة <b>تبقى</b>؛ والجديدة <b>تُضاف في iSale</b>');
+ step(10600,'q3');C(10600,'Vacation over a worked day → <b>check-ins are kept</b>','إجازة على يوم عمل ← <b>يبقى الحضور</b>');
+ step(15000,'q4');C(15000,'“Managed in ZenHR” → request and approve the leave <b>in ZenHR</b>','«تُدار في ZenHR» ← اطلب الإجازة ووافق عليها <b>في ZenHR</b>');
+ at(19800,()=>$$('.qc.hot').forEach(q=>q.classList.remove('hot')));
+ return 20400;
+}
+
+function S_ts(){
+ const C=(t0,en,ar)=>cap(t0,en,ar);
+ at(0,()=>{layer('L-portal');page('pg-vac');sbActive('sg-vac');});at(300,()=>curShow(true));
+ C(200,'Open <b>Employees → Timesheet</b>','افتح <b>موظفين ← كشف الدوام</b>');
+ let t0=mc(400,'#sg-emp .sb-gh',()=>sbGroup('emp',true),600);
+ t0=mc(t0+400,'#sl-ts',()=>{sbActive('sl-ts');page('pg-ts');},450);
+ C(t0+200,'<b>V</b> = vacation day (paid)','<b>V</b> = يوم إجازة (مدفوع)');
+ at(t0+300,()=>{spot('#lg-V');$$('.cv').forEach(e=>e.classList.add('spot'));});mv(t0+400,'.cv',600);
+ at(t0+3300,()=>{spot('#lg-V',false);$$('.cv').forEach(e=>e.classList.remove('spot'));spot('#lg-U');$$('.cu').forEach(e=>e.classList.add('spot'));});
+ mv(t0+3300,'.cu',500);
+ C(t0+3300,'<b>U</b> = unpaid leave day — its own colour','<b>U</b> = يوم إجازة بدون راتب — بلون خاص به');
+ at(t0+6200,()=>{spot('#lg-U',false);$$('.cu').forEach(e=>e.classList.remove('spot'));spot('#th-tu');$$('.c-tu').forEach(e=>e.classList.add('spot'));});
+ mv(t0+6200,'#th-tu',500);
+ C(t0+6200,'Unpaid days have their own <b>Unpaid</b> column…','لأيام الإجازة بدون راتب عمود خاص <b>غير مدفوعة</b>…');
+ at(t0+8800,()=>{spot('#th-tu',false);$$('.c-tu').forEach(e=>e.classList.remove('spot'));spot('#th-tp');$$('.c-tp').forEach(e=>e.classList.add('spot'));});
+ mv(t0+8800,'#th-tp',500);
+ C(t0+8800,'…and are <b>not payable</b>: Payable Days = work days + days off + vacation days','…و<b>لا تُحتسب ضمن أيام الاستحقاق</b>: أيام الاستحقاق = أيام العمل + أيام الراحة + أيام الإجازة');
+ at(t0+9300,()=>note('n1','#th-tp','below',t('payable'),L('Sara: 11 worked + 3 off = <b>14</b> (her 2 unpaid days are not paid).<br>Sami: 9 worked + 3 off + 3 vacation = <b>15</b>.','سارة: 11 عمل + 3 راحة = <b>14</b> (يوما الإجازة بدون راتب غير مدفوعين).<br>سامي: 9 عمل + 3 راحة + 3 إجازة = <b>15</b>.'),330));
+ at(t0+14200,()=>{spot('#th-tp',false);$$('.c-tp').forEach(e=>e.classList.remove('spot'));notesOff();});
+ return t0+14500;
+}
+
+function S_outro(){at(0,()=>{layer('L-outro');curShow(false);$('#cap').classList.add('hide');$$('#ov > *').forEach(e=>e.remove());});return 5000;}
+
+const SCENES=[[()=>L('Intro','مقدمة'),S_intro],[CHS[1],S_who,1],[CHS[2],S_page,2],[CHS[3],S_add,3],[CHS[4],S_bal,4],[CHS[5],S_when,5],[CHS[6],S_ts,6],[()=>L('End','النهاية'),S_outro]];
+const CH=[];let TOTAL=0;
+for(const [s,f,num] of SCENES){base=TOTAL;SCN=num||0;CH.push({s,t:TOTAL,num});TOTAL+=f();}
+E.sort((a,b)=>a.t-b.t||a.o-b.o);
+const NSTEP=CH.filter(c=>c.num).length;
+
+/* ======================= player ======================= */
+let clock=0,idx=0,playing=false,last=0,frozen=[];
+const run=e=>{try{e.fn()}catch(err){console.warn(err)}};
+function freeze(){frozen=document.getAnimations().filter(a=>a.playState==='running');frozen.forEach(a=>a.pause());}
+function thaw(){frozen.forEach(a=>{if(a.playState==='paused')a.play();});frozen=[];}
+function seek(ms){
+ ms=Math.max(0,Math.min(TOTAL,ms));seeking=true;stage.classList.add('instant');build();
+ idx=0;clock=ms;while(idx<E.length&&E[idx].t<=ms)run(E[idx++]);
+ void stage.offsetWidth;
+ requestAnimationFrame(()=>{
+  stage.classList.remove('instant');seeking=false;
+  document.getAnimations().forEach(a=>{if(isFinite(a.effect.getComputedTiming().endTime))a.finish();});
+  if(!playing)freeze();
+ });
+}
+function play(){if(clock>=TOTAL)seek(0);playing=true;thaw();ui();}
+function pause(){playing=false;freeze();ui();}
+const toggle=()=>playing?pause():play();
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const bp=document.getElementById('bp'),bl=document.getElementById('bl');
+function ui(){
+ const f=clock/TOTAL;document.getElementById('fill').style.width=f*100+'%';document.getElementById('knob').style.left=f*100+'%';
+ document.getElementById('tm').textContent=fmt(clock)+' / '+fmt(TOTAL);
+ let c=CH[0];for(const x of CH)if(x.t<=clock)c=x;document.getElementById('chap').textContent=c.s();
+ document.getElementById('sc').textContent=c.num?L(`Step ${c.num} / ${NSTEP}`,`الخطوة ${c.num} من ${NSTEP}`):'';
+ bp.innerHTML=playing?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+ document.getElementById('player').classList.toggle('paused',!playing);
+}
+function loop(now){
+ const dt=Math.min(100,now-(last||now));last=now;
+ if(playing){clock+=dt;while(idx<E.length&&E[idx].t<=clock)run(E[idx++]);if(clock>=TOTAL){clock=TOTAL;pause();}}
+ ui();requestAnimationFrame(loop);
+}
+function fit(){const w=vp.clientWidth,h=vp.clientHeight;SC=Math.min(w/W,h/H);stage.style.transform=`translate(${(w-W*SC)/2}px,${(h-H*SC)/2}px) scale(${SC})`;}
+window.addEventListener('resize',fit);
+function ticks(){document.getElementById('ticks').innerHTML=CH.slice(1).map(c=>`<i class="tick" style="left:${c.t/TOTAL*100}%" title="${c.s()}"></i>`).join('');}
+function setLang(l,reseek=true){
+ LANG=l==='ar'?'ar':'en';try{localStorage.setItem('isale-tut-lang',LANG);}catch(e){}
+ document.documentElement.lang=LANG;document.title=L('Vacations & ZenHR: how it works','الإجازات و ZenHR: كيف يعمل');
+ bl.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>${AR()?'English':'العربية'}`;
+ bl.setAttribute('aria-label',AR()?'Switch to English':'التبديل إلى العربية');
+ ticks();if(reseek){const wp=playing;seek(clock);if(wp)play();else ui();}
+}
+bp.onclick=e=>{e.stopPropagation();toggle();};
+bl.onclick=e=>{e.stopPropagation();setLang(AR()?'en':'ar');};
+document.getElementById('br').onclick=()=>{seek(0);play();};
+vp.addEventListener('click',toggle);
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle();}
+ else if(e.code==='ArrowRight'||e.code==='ArrowLeft'){let d=e.code==='ArrowRight'?1:-1;let i=0;CH.forEach((c,k)=>{if(c.t<=clock)i=k;});if(d<0&&clock-CH[i].t>1500)d=0;const j=Math.max(0,Math.min(CH.length-1,i+(d||0)));const wp=playing;seek(CH[j].t);if(wp)play();}});
+const bar=document.getElementById('bar');let drag=false,wasPlaying=false;
+const barMs=e=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*TOTAL;};
+bar.addEventListener('pointerdown',e=>{e.stopPropagation();drag=true;wasPlaying=playing;bar.setPointerCapture(e.pointerId);if(playing){playing=false;}seek(barMs(e));});
+bar.addEventListener('pointermove',e=>{if(drag){clock=barMs(e);}});
+bar.addEventListener('pointerup',e=>{if(!drag)return;drag=false;seek(barMs(e));if(wasPlaying)play();else freeze();});
+
+fit();
+// Seek hooks: #t=SECONDS, #step=N (chapter start) with optional &o=MS offset, &p to start paused, &lang=ar|en.
+function fromHash(){
+ const hp=new URLSearchParams(location.hash.slice(1));
+ document.body.classList.toggle('shot',hp.has('shot'));
+ let lg=hp.get('lang');if(!lg){try{lg=localStorage.getItem('isale-tut-lang');}catch(e){}}
+ if(!lg)lg=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
+ setLang(lg,false);
+ let ms=(parseFloat(hp.get('t'))||0)*1000;
+ if(hp.has('step')){const c=CH.find(x=>x.num===+hp.get('step'));if(c)ms=c.t+(+hp.get('o')||0);}
+ seek(ms);
+ if(!hp.has('p'))play();else pause();
+}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
