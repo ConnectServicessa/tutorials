@@ -153,6 +153,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .watchSide .vids a.alt{background:#fff;color:var(--p);border:1px solid var(--bd)}
 .watchSide .vids svg{width:17px;height:17px}
 @media (max-width:760px){.watch{grid-template-columns:1fr}.player{width:100%;max-width:440px;margin:0 auto}}
+/* embed view (?embed=1): only the player and the language button, fills the iframe (e.g. Google Sites, tall 9:16 box) */
+html.emb,html.emb body{height:100%;overflow:hidden}
+body.emb{margin:0;background:#0a1f1a}
+body.emb .player{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;margin:0;border-radius:0;box-shadow:none}
+body.emb .vp{aspect-ratio:auto;flex:1 1 auto;min-height:0}
+body.emb .ctl{height:44px}
+#blE{flex:none;width:auto;height:28px;margin-inline-start:6px;padding:0 11px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;border-radius:30px;font-weight:600;font-size:12.5px;font-family:inherit}
+#blE:hover{background:rgba(255,255,255,.18)}
+@media (max-width:340px){body.emb #tm{display:none}}
 /* full-viewport mode for rendering the video (?video=1) */
 body.vid{background:#0a1f1a;overflow:hidden;margin:0}
 body.vid .player{position:fixed;inset:0;width:100vw;max-width:none;border-radius:0;box-shadow:none}
@@ -231,6 +240,11 @@ function fig(img){
   return `<div class="fig" data-src="${im.src}"><img loading="lazy" src="${im.src}" width="${im.w}" height="${im.h}" alt="">${hl}</div>`;
 }
 function render(){
+  if(EMBED){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.documentElement.className='emb';document.body.className='emb';document.title=t(UI.docTitle);
+    document.getElementById('app').innerHTML=`<div class="player paused" id="player"><div class="vp" id="vp"><div id="stage"></div><div id="big"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></div></div>
+      <div class="ctl"><button id="bp" aria-label="Play or pause"></button><button id="bprev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="bnext" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><button id="br" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><span id="tm">0:00</span><div id="bar"><div class="trk"></div><div id="fill"></div><div id="ticks"></div><div id="knob"></div></div></div></div>`;
+    const b=document.createElement('button');b.id='blE';b.textContent=LANG==='ar'?'English':'العربية';b.onclick=e=>{e.stopPropagation();LANG=LANG==='ar'?'en':'ar';try{localStorage.setItem('emp-tut-lang',LANG)}catch(x){}render();};document.querySelector('.ctl').appendChild(b);
+    initPlayer();if(!render.once){render.once=1;setTimeout(play,700);}return;}
   if(typeof VID!=='undefined'&&VID){document.body.className='vid';document.getElementById('app').innerHTML='<div class="player" id="player"><div class="vp" id="vp"><div id="stage"></div></div></div>';document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';buildStage();fit();renderAt(0);return;}
   document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
   document.title=t(UI.docTitle);
@@ -406,6 +420,7 @@ requestAnimationFrame(loop);
 window.__VID={total:()=>TOTAL,at:T=>{renderAt(T);},ready:()=>Promise.all([...document.querySelectorAll('#stage img')].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;})))};
 
 const VID=new URLSearchParams(location.search).get('video')==='1';
+const EMBED=!VID&&new URLSearchParams(location.search).get('embed')==='1';
 render();
 </script>
 </body>
